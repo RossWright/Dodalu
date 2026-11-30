@@ -11,7 +11,7 @@ Tag-driven beta CI/CD and DNS: [CICD.md](CICD.md). IT deploy switches:
 |-------|--------|
 | Tooling | **Velopack** |
 | Code signing | **Azure Artifact Signing** on Windows CI (`win-*`); Linux and macOS unsigned |
-| Update feed host | **Public GitHub repo for packages only** (private source stays private) |
+| Update feed host | GitHub Releases on `RossWright/Dodalu` |
 | Channels | **`stable`** and **`beta`** |
 | Package contents | Desktop app + `RossWright.Dodalu.Mcp` beside it — nothing else |
 | Installer UX | **Minimal** Velopack bootstrapper. MSI uses WixUI_Advanced with the full license text and Dodalu banner/dialog bitmaps (`packaging/wix/`). |
@@ -55,18 +55,18 @@ Tag-driven beta CI/CD and DNS: [CICD.md](CICD.md). IT deploy switches:
 
 Channel naming should include OS to avoid collisions, e.g. `win-stable`, `win-beta`, `linux-stable`, `linux-beta`, `osx-beta` (or Velopack’s recommended channel strategy from their docs).
 
-## Public site + releases repo
+## Public site and releases
 
-One public GitHub Pages repo (`Dodalu-Releases`) hosts both:
+This repository holds the source, the marketing site (`site/`), and the
+GitHub Releases the app updates from.
 
-| Path | Purpose |
-|------|---------|
-| `/` | Product website (`dodalu.com`) — `index.html`, assets, `CNAME` |
-| `/feed/` | Velopack packages (`releases.*.json`, nupkg, Setup, portable, AppImage) + Linux `.deb` + unsigned macOS `.app` zip |
+| Where | Purpose |
+|-------|---------|
+| `site/` | Product website. GitHub Pages for this folder is not on yet, and `dodalu.com` is not pointed here yet. |
+| GitHub Releases | Velopack files (`releases.*.json`, nupkg, Setup, AppImage) plus `.deb` and the unsigned macOS zip |
 
-Each published version also gets a **GitHub Release** on that repo (Setup / MSI / AppImage / `.deb` / Mac zip) so downloads count per version. In-app updates still read `/feed/`.
-
-`publish.bat` only refreshes `/feed/`; it does not overwrite the marketing homepage.
+`publish.bat` packs and uploads one channel to GitHub Releases. It does not
+edit the marketing site.
 App `UpdateManager` defaults to `https://github.com/RossWright/Dodalu`.
 
 ## Update UX
@@ -88,19 +88,16 @@ self-update exists. IT can disable **all** update-feed checks
 
 In-app checks use settings `updateFeedUrl`, then `https://github.com/RossWright/Dodalu`.
 
-Override feed locally via settings `updateFeedUrl` (directory or URL) when testing packs
-before Pages/DNS is live. Until the custom domain resolves, the same feed is also at
-`https://rosswright.github.io/Dodalu-Releases/feed/`.
+Override the update location with settings `updateFeedUrl` (a directory or a
+Velopack directory URL) when testing a local pack.
 
-**Publish (CI):** push a `v*-beta*` tag on private Dodalu; Actions packs
-`win-beta` + `linux-beta` + `osx-beta` and syncs `/feed/` on Dodalu-Releases — see
+**Publish (CI):** push `main` for the next alpha, or push a `v2026.0.0-N` tag
+for beta. Actions packs and uploads a GitHub Release on this repo. See
 [CICD.md](CICD.md).
 
-**Publish (local):** from the Dodalu source root run `publish.bat 2026.0.1`
-(optional `win-beta`), or `tools/publish-feed.sh` after packing. That syncs
-Velopack artifacts into a Dodalu-Releases clone’s `/feed/`, regenerates the
-feed index, then you commit/push. Enable GitHub Pages (branch `main`, folder
-`/`) and attach custom domain `dodalu.com`.
+**Publish (local):** from the repo root run `publish.bat 2026.0.1`
+(optional channel, default `win-stable`). That packs and uploads the GitHub
+Release. `GH_TOKEN` must be able to write releases on this repo.
 
 Running a new **Setup.exe** upgrades from the installer itself. The running app only
 sees updates from the configured feed directory or URL.

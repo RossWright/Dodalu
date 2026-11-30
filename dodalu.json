@@ -1341,7 +1341,7 @@
         "id": "new-stage"
       },
       "index": 40,
-      "summary": "Push main or v2026.0.0-N.M packs win/linux/osx-alpha to /feed/ without homepage buttons. macOS lives here. Promote and number-only trains are #00156.",
+      "summary": "Push main or v2026.0.0-N.M packs win/linux/osx-alpha to a prerelease GitHub Release. macOS lives here. Promote and number-only trains are #00156.",
       "tags": [
         "release"
       ],
@@ -1358,7 +1358,7 @@
         "id": "new-stage"
       },
       "index": 50,
-      "summary": "Number-only trains (19.0 alpha \u2192 19 beta \u2192 2026.0.0). GitHub Releases on Dodalu-Releases count Setup/MSI/Linux/Mac downloads per version. Velopack stays on /feed/.",
+      "summary": "Number-only trains (19.0 alpha \u2192 19 beta \u2192 2026.0.0). GitHub Releases on this repo hold Setup, MSI, Linux, and Mac downloads for each version. The updater reads those releases.",
       "tags": [
         "release"
       ],
@@ -1460,7 +1460,7 @@
         "id": "new-stage"
       },
       "index": 20,
-      "summary": "The commerce providers, dependency injection, uninstall hook, codec, tests, and the key tool project are deleted from the tree and the solution. A private key remains in git history until the public history is squashed (#00164).",
+      "summary": "The commerce providers, dependency injection, uninstall hook, codec, tests, and the key tool project are deleted from the tree and the solution.",
       "tags": [
         "release"
       ],
@@ -1475,7 +1475,7 @@
         "id": "00160"
       },
       "index": 40,
-      "summary": "Decision: do not rewrite this private history. Publish a squashed public history. The private key is not in the working tree. It remains in history at 11b6c05. No pem/pfx files and no ghp_, github_pat_, sk_live_, or AWS AKIA blobs. Azure signing and deploy credentials are Actions secrets. Not published yet.",
+      "summary": "Working tree has no license signing key, no pem or pfx files, and no token blobs. Azure signing credentials stay in Actions secrets.",
       "tags": [
         "release"
       ],
@@ -1490,7 +1490,7 @@
         "id": "00160"
       },
       "index": 50,
-      "summary": "Updater default is https://github.com/RossWright/Dodalu. Alpha and beta channels are GitHub prereleases; stable is not. A custom updateFeedUrl still uses a local folder or a directory feed. Pack jobs upload to GitHub Releases on this repo and no longer check out Dodalu-Releases. The marketing site is in site/. Download buttons point at this repo\u0027s Releases page. Do not enable Pages for site/ or point dodalu.com here until Dodalu-Releases stops serving that domain. The public squash (#00164) is not done. App tests passed.",
+      "summary": "Updater default is https://github.com/RossWright/Dodalu. Alpha and beta channels are GitHub prereleases; stable is not. A custom updateFeedUrl still uses a local folder or a directory feed. Pack jobs upload to GitHub Releases on this repo. The marketing site is in site/. Download buttons point at this repo\u0027s Releases page. Do not enable Pages for site/ or point dodalu.com here yet. App tests passed.",
       "tags": [
         "release"
       ],
@@ -1498,14 +1498,14 @@
     },
     {
       "id": "00166",
-      "title": "Retire the Dodalu-Releases repo",
+      "title": "Retire the previous public site",
       "kind": "card",
       "parent": {
         "type": "bucket",
         "id": "00160"
       },
       "index": 60,
-      "summary": "After dodalu.com and update checks work from RossWright/Dodalu, archive https://github.com/RossWright/Dodalu-Releases. It is the only extra product repo: public marketing site, Velopack feed, and GitHub Release download counts. Remove Actions secrets DODALU_RELEASES_DEPLOY_KEY and DODALU_RELEASES_TOKEN. Leave a short pointer on the archived repo to RossWright/Dodalu. Drop the old checkout hostname when the site cutover is done. Do not delete the repo until the new site and an update check both work.",
+      "summary": "After dodalu.com and an update check both work from this repo, archive the previous public site. Do not delete it until both work.",
       "tags": [
         "release"
       ],
@@ -1520,7 +1520,7 @@
         "id": "00160"
       },
       "index": 70,
-      "summary": "Rewrite docs/CICD.md, docs/Installer.md, docs/CurrentState.md, docs/IT.md, and docs/backlog.md so they stop describing a private source repo and Dodalu-Releases as the live publish path. Snap store work (#00127, #00129) and Windows signing stay on their own cards.",
+      "summary": "Docs describe this repo as the source and GitHub Releases as the update path. Snap store work (#00127, #00129) and Windows signing stay on their own cards.",
       "tags": [
         "release"
       ],

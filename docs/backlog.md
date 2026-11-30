@@ -4,7 +4,7 @@ Priority queue. **Active focus: 2026.0.0 RC readiness (#00114), then Linux smoke
 
 ## Installer (next)
 
-1. ~~Stand up public `Dodalu-Releases` Pages + tag-driven beta CI~~ — see [CICD.md](CICD.md); finish DNS/HTTPS + deploy secret if not yet live
+1. ~~Public repo and GitHub Releases CI~~ — see [CICD.md](CICD.md). `dodalu.com` DNS is still not pointed at `site/`.
 3. Azure Trusted Signing when ready ([AzureTrustedSigning.md](AzureTrustedSigning.md))
 3b. Stable tags `vX.Y.Z` → `release-stable.yml` (clone of beta workflow)
 

@@ -19,6 +19,7 @@ permissions:
 
 jobs:
   resolve-version:
+    if: github.repository == 'RossWright/Dodalu'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.version }}

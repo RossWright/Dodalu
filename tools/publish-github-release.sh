@@ -3,9 +3,8 @@
 # Velopack's GithubSource reads releases.<channel>.json from that release.
 # Human installers on the same release are the website download files.
 #
-# Requires GH_TOKEN (Actions: github.token with contents:write) or
-# DODALU_RELEASES_TOKEN. Default repo is the current GitHub repo, then
-# RossWright/Dodalu.
+# Requires GH_TOKEN (Actions: github.token with contents:write).
+# Default repo is the current GitHub repo, then RossWright/Dodalu.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -42,7 +41,7 @@ fi
 
 TOKEN="${GH_TOKEN:-${DODALU_RELEASES_TOKEN:-}}"
 if [[ -z "$TOKEN" ]]; then
-  echo "Skipping GitHub Release $VERSION (set GH_TOKEN or DODALU_RELEASES_TOKEN)." >&2
+  echo "Skipping GitHub Release $VERSION (set GH_TOKEN)." >&2
   exit 0
 fi
 export GH_TOKEN="$TOKEN"

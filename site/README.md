@@ -1,10 +1,9 @@
 # Dodalu website
 
-Static marketing site for dodalu.com. Installers and in-app updates live on
+Static marketing site. Installers and in-app updates live on
 [GitHub Releases](https://github.com/RossWright/Dodalu/releases) of this
-repository, not in a `/feed/` directory.
+repository.
 
-Do not turn on GitHub Pages for this folder, and do not point dodalu.com here,
-until `RossWright/Dodalu-Releases` stops serving that domain. Both repos
-include a `CNAME` for `dodalu.com`. Publishing this site first would fight the
-site that is already live.
+GitHub Pages for `site/` is not enabled. `dodalu.com` is not pointed at this
+folder yet. `CNAME` is here so a later Pages deploy can claim that domain.
+Turn Pages on only when DNS should move.

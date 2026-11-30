@@ -94,9 +94,9 @@ Card #00042 (content/look/shell split) is implemented: `dodalu.json` (content)
 - Product versioning: `year.major.minor` + train (`2026.0.0-19.0` alpha,
   `2026.0.0-19` beta, `2026.0.0` stable). Last public hyphen-beta is
   **`2026.0.0-beta.18`**. See [CICD.md](CICD.md).
-- Release publish: push `main` → alpha; Promote → beta/stable →
-  `Dodalu-Releases/feed/` ([CICD.md](CICD.md)); local `publish.bat` /
-  `tools/publish-feed.sh`; marketing site at releases repo root
+- Release publish: push `main` → alpha; Promote → beta/stable. Installers
+  upload to GitHub Releases on this repo ([CICD.md](CICD.md)). Local
+  `publish.bat` does the same for one channel. Marketing site is `site/`.
 - Local machine state under `%LocalAppData%\Dodalu\` (catalog, logs,
   `live.json`) — Windows Velopack install is `%LocalAppData%\Dodalu.App`
 - Settings: `%AppData%\Dodalu\settings.json`
@@ -106,9 +106,7 @@ Card #00042 (content/look/shell split) is implemented: `dodalu.json` (content)
   MSI checks the feed and can save a newer installer unless IT locks
   phone-home (`UpdateChecksAllowed` / [IT.md](IT.md)). Settings uses
   **When an update is available** (hidden entirely when checks are locked)
-- Product license: Apache 2.0 with the Commons Clause (`LICENSE.md`). Do not
-  publish this git history as-is; a removed private key is still in it. Use a
-  squashed public history.
+- Product license: Apache 2.0 with the Commons Clause (`LICENSE.md`).
 
 ### External MCP
 
@@ -212,9 +210,9 @@ them for updates.
 
 ## Known gaps
 
-1. Open-source cutover still open: squashed public history, point `dodalu.com`
-   at the site in `site/`, and retire Dodalu-Releases. The app update default
-   is already `https://github.com/RossWright/Dodalu`.
+1. Point `dodalu.com` at `site/` when GitHub Pages for that folder should
+   serve the domain. The app update default is
+   `https://github.com/RossWright/Dodalu`.
 2. **Linux smoke**: run app, open board, open doc, toggle edit, confirm MarkView
 3. MCP manual E2E still outstanding
 4. Linux Snap (`pack-snap.sh`) + `.deb`/AppImage (`pack-velopack.sh`); public

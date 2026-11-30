@@ -36,7 +36,7 @@ can sign Dodalu, other desktop apps, installers, MCP exes.
 3. App registration (e.g. `dodalu-signing-ci`) with **federated credential**.
 4. Role **Artifact Signing Certificate Profile Signer** on the signing account →
    that app (User, group, or service principal — not Managed identity).
-5. GitHub secrets on private `RossWright/Dodalu` (see below).
+5. GitHub secrets on `RossWright/Dodalu` (see below).
 
 ### Federated credential (critical)
 
@@ -51,7 +51,7 @@ In Entra → App registration → Federated credentials, use:
 | Organization | `RossWright` |
 | Organization ID | `7093920` |
 | Repository | `Dodalu` |
-| Repository ID | `1277351364` |
+| Repository ID | `1477372734` |
 | Entity type | **Environment** |
 | GitHub environment name | `release` |
 | Name | e.g. `github-dodalu-release` |
@@ -71,7 +71,7 @@ for `release-beta.yml`.
 | `AZURE_TRUSTED_SIGNING_PROFILE` | `public-trust` |
 | `AZURE_TRUSTED_SIGNING_ENDPOINT` | Region URI (must match account region), e.g. `https://eus.codesigning.azure.net` |
 
-Plus existing feed deploy: `DODALU_RELEASES_DEPLOY_KEY` or `DODALU_RELEASES_TOKEN`.
+Releases themselves use `GITHUB_TOKEN` in Actions.
 
 Endpoint must match the account region or signing returns 403. Common US values:
 
@@ -134,7 +134,7 @@ Get-AuthenticodeSignature .\artifacts\velopack\win-beta\*-Setup.exe
 ## Cut a signed beta
 
 1. Confirm Environment federated credential exists for `release`.
-2. From a clean commit on private Dodalu:
+2. From a clean commit on `RossWright/Dodalu`:
 
 ```bash
 # Prefer Actions → Promote from an approved alpha tag.
@@ -142,9 +142,9 @@ git tag v2026.0.0-19
 git push origin v2026.0.0-19
 ```
 
-3. Watch **Release beta** → `pack-windows` (signing) + `publish-feed`.
-4. Testers: `https://dodalu.com/feed/` → Windows Setup → Properties → Digital
-   Signatures should show **Pross Co**.
+3. Watch **Release beta** → `pack-windows` (signing), then the GitHub Release upload.
+4. Testers: download Windows Setup from that GitHub Release → Properties →
+   Digital Signatures should show **Pross Co**.
 
 SmartScreen may still warn until publisher reputation accumulates; signing is
 still required for a serious beta.
@@ -164,4 +164,4 @@ still required for a serious beta.
 - Monitor Artifact Signing usage monthly.
 - Prefer OIDC (no client secret to rotate).
 - Keep a break-glass owner on the Azure subscription.
-- Never put signing secrets in public `Dodalu-Releases`.
+- Keep signing material in GitHub Actions secrets, not in the git tree.
