@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "builtin-default",
+  "name": "Default",
+  "createdUtc": "2026-09-07T00:00:00+00:00",
+  "updatedUtc": "2026-09-07T00:00:00+00:00",
+  "hasStructure": true,
+  "hasLook": true,
+  "hasStarterCards": false,
+  "isBuiltIn": true
+}

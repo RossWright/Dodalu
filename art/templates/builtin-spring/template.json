@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "builtin-spring",
+  "name": "Spring",
+  "createdUtc": "2026-09-07T00:00:00+00:00",
+  "updatedUtc": "2026-09-07T00:00:00+00:00",
+  "hasStructure": false,
+  "hasLook": true,
+  "hasStarterCards": false,
+  "isBuiltIn": true,
+  "wallpaperFileName": "wallpaper.jpg"
+}

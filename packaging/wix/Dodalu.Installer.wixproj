@@ -1,0 +1,15 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <OutputType>Package</OutputType>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- ICE61: MajorUpgrade same-version. ICE38/43/57/105: dual-purpose Start Menu + HKLM when ALLUSERS. -->
+    <SuppressIces>ICE61;ICE38;ICE43;ICE57;ICE105</SuppressIces>
+    <PublishFolder Condition="'$(PublishFolder)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\msi-publish\</PublishFolder>
+    <MsiVersion Condition="'$(MsiVersion)' == ''">26.0.0</MsiVersion>
+    <DefineConstants>MsiVersion=$(MsiVersion)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <BindPath Include="$(PublishFolder)" BindName="Publish" />
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

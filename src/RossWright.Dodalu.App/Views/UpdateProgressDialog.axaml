@@ -1,0 +1,39 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.UpdateProgressDialog"
+    Title="Updating Dodalu"
+    Width="420"
+    SizeToContent="Height"
+    WindowStartupLocation="CenterOwner"
+    CanResize="False"
+    CanMinimize="False"
+    CanMaximize="False"
+    ShowInTaskbar="False"
+    WindowDecorations="BorderOnly">
+  <Border Padding="24">
+    <StackPanel Spacing="14">
+      <TextBlock
+          Text="Updating Dodalu"
+          FontSize="18"
+          FontWeight="SemiBold" />
+      <TextBlock
+          x:Name="StatusText"
+          Text="Preparing…"
+          TextWrapping="Wrap"
+          Opacity="0.85" />
+      <ProgressBar
+          x:Name="ProgressBar"
+          Minimum="0"
+          Maximum="100"
+          Height="8"
+          IsIndeterminate="True" />
+      <TextBlock
+          x:Name="DetailText"
+          Text=""
+          TextWrapping="Wrap"
+          Opacity="0.65"
+          FontSize="12" />
+    </StackPanel>
+  </Border>
+</Window>

@@ -1,0 +1,27 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.BoardNameDialog"
+    MinWidth="360"
+    MaxWidth="440">
+  <Border
+      x:Name="DialogRoot"
+      Padding="20"
+      CornerRadius="10"
+      BorderThickness="1">
+    <StackPanel Spacing="14">
+      <TextBlock
+          Text="Quick Board"
+          FontSize="18"
+          FontWeight="SemiBold" />
+      <TextBox
+          x:Name="NameBox"
+          MaxLength="80"
+          PlaceholderText="Board name" />
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+        <Button x:Name="CancelButton" Content="Cancel" MinWidth="96" />
+        <Button x:Name="CreateButton" Content="Create" MinWidth="96" FontWeight="SemiBold" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

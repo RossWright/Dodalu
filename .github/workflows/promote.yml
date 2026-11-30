@@ -1,0 +1,61 @@
+name: Promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: "Lane to publish"
+        required: true
+        type: choice
+        options:
+          - beta
+          - stable
+      from:
+        description: "Source tag (e.g. v2026.0.0-19.0 or v2026.0.0-19)"
+        required: true
+        type: string
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ inputs.from }}
+
+      - name: Resolve destination version
+        id: dest
+        env:
+          TO: ${{ inputs.to }}
+          FROM: ${{ inputs.from }}
+        run: |
+          set -euo pipefail
+          chmod +x tools/dodalu-version.sh
+          SOURCE="${FROM#v}"
+          if [[ "$TO" == "beta" ]]; then
+            VERSION="$(./tools/dodalu-version.sh promote-beta "$SOURCE")"
+            WORKFLOW=release-beta.yml
+          else
+            VERSION="$(./tools/dodalu-version.sh promote-stable "$SOURCE")"
+            WORKFLOW=release-stable.yml
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "workflow=$WORKFLOW" >> "$GITHUB_OUTPUT"
+          echo "Promote $FROM → $VERSION ($WORKFLOW)"
+
+      - name: Dispatch pack of the same commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run "${{ steps.dest.outputs.workflow }}" \
+            --ref main \
+            -f version="${{ steps.dest.outputs.version }}" \
+            -f ref="${{ inputs.from }}"

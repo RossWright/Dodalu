@@ -1,0 +1,31 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.AttachmentCopyConfirmDialog"
+    Title="Copy attachments"
+    Width="460"
+    Height="360"
+    MinWidth="400"
+    MinHeight="280"
+    CanResize="False"
+    WindowStartupLocation="CenterOwner">
+  <Border x:Name="DialogRoot" Padding="20" CornerRadius="10">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Bottom" Spacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button x:Name="CancelButton" Content="Cancel" MinWidth="88" />
+          <Button x:Name="SaveButton" Content="Save copy" MinWidth="110" />
+        </StackPanel>
+      </StackPanel>
+      <ScrollViewer Margin="0,0,0,12" MaxHeight="180" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock
+              x:Name="MessageText"
+              TextWrapping="Wrap"
+              Margin="0,0,0,12" />
+          <StackPanel x:Name="FilesHost" Spacing="2" />
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</Window>

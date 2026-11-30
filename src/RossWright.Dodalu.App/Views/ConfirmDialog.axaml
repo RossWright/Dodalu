@@ -1,0 +1,65 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.ConfirmDialog"
+    Title="Confirm"
+    Width="560"
+    MinWidth="460"
+    MaxWidth="640"
+    MinHeight="160"
+    MaxHeight="640"
+    SizeToContent="Height"
+    WindowStartupLocation="CenterOwner"
+    CanResize="False"
+    CanMinimize="False"
+    CanMaximize="False"
+    ShowInTaskbar="False"
+    WindowDecorations="Full">
+  <Border x:Name="DialogRoot" Padding="24">
+    <DockPanel>
+      <StackPanel
+          DockPanel.Dock="Bottom"
+          Orientation="Horizontal"
+          HorizontalAlignment="Right"
+          Spacing="10"
+          Margin="0,20,0,0">
+        <Button
+            x:Name="CancelButton"
+            MinWidth="100"
+            HorizontalContentAlignment="Center"
+            VerticalContentAlignment="Center" />
+        <Button
+            x:Name="ConfirmButton"
+            MinWidth="120"
+            HorizontalContentAlignment="Center"
+            VerticalContentAlignment="Center" />
+      </StackPanel>
+
+      <ScrollViewer
+          MaxHeight="480"
+          HorizontalScrollBarVisibility="Disabled"
+          VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="14">
+          <TextBlock
+              x:Name="MessageText"
+              TextWrapping="Wrap"
+              FontSize="13"
+              LineHeight="19" />
+          <StackPanel x:Name="OptionPanel" Spacing="6" IsVisible="False">
+            <CheckBox
+                x:Name="OptionCheckBox"
+                FontSize="13" />
+            <TextBlock
+                x:Name="OptionDetailText"
+                IsVisible="False"
+                TextWrapping="Wrap"
+                FontSize="12"
+                LineHeight="17"
+                Margin="28,0,0,0"
+                FontFamily="Consolas, Cascadia Mono, Menlo, monospace" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</Window>

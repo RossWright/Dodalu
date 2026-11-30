@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RossWright.MetalOculus.Avalonia/RossWright.MetalOculus.Avalonia.csproj" />
+    <Project Path="src/RossWright.MetalOculus.Avalonia.Tests/RossWright.MetalOculus.Avalonia.Tests.csproj" />
+    <Project Path="src/RossWright.Dodalu.App/RossWright.Dodalu.App.csproj" />
+    <Project Path="src/RossWright.Dodalu.App.Tests/RossWright.Dodalu.App.Tests.csproj" />
+    <Project Path="src/RossWright.Dodalu.Core/RossWright.Dodalu.Core.csproj" />
+    <Project Path="src/RossWright.Dodalu.Core.Tests/RossWright.Dodalu.Core.Tests.csproj" />
+    <Project Path="src/RossWright.Dodalu.Mcp/RossWright.Dodalu.Mcp.csproj" />
+    <Project Path="src/RossWright.Dodalu.Mcp.Cli/RossWright.Dodalu.Mcp.Cli.csproj" />
+    <Project Path="src/RossWright.Dodalu.Mcp.Tests/RossWright.Dodalu.Mcp.Tests.csproj" />
+  </Folder>
+</Solution>

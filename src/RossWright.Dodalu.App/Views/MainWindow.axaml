@@ -1,0 +1,469 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:metaloculus="clr-namespace:RossWright.MetalOculus.Avalonia;assembly=RossWright.MetalOculus.Avalonia"
+    x:Class="RossWright.Dodalu.App.Views.MainWindow"
+    Title="Dodalu"
+    Width="1760"
+    Height="960"
+    MinWidth="1180"
+    MinHeight="720">
+  <DockPanel>
+    <!-- Outside UiZoomHost so zoom controls stay a fixed chrome size. -->
+    <Border
+        x:Name="StatusBar"
+        DockPanel.Dock="Bottom"
+        Height="30"
+        Padding="10,0"
+        BorderThickness="0,1,0,0"
+        ClipToBounds="True">
+      <Border.Resources>
+        <!-- Thin status-bar zoom slider; Fluent default thumb is too tall for the bar. -->
+        <ControlTheme x:Key="StatusZoomSliderTheme" TargetType="Slider">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="MinHeight" Value="18" />
+          <Setter Property="Height" Value="18" />
+          <Setter Property="Padding" Value="0" />
+          <!-- Track does not inherit RangeBase values unless bound (thumb stays put otherwise). -->
+          <Style Selector="^ /template/ Track#PART_Track">
+            <Setter Property="Minimum" Value="{TemplateBinding Minimum}" />
+            <Setter Property="Maximum" Value="{TemplateBinding Maximum}" />
+            <Setter Property="Value" Value="{TemplateBinding Value, Mode=TwoWay}" />
+            <Setter Property="IsDirectionReversed" Value="{TemplateBinding IsDirectionReversed}" />
+          </Style>
+          <Style Selector="^:horizontal">
+            <Setter Property="Template">
+              <ControlTemplate>
+                <Panel Height="18" VerticalAlignment="Center" ClipToBounds="False">
+                  <Border
+                      Height="3"
+                      Margin="6,0"
+                      CornerRadius="1.5"
+                      VerticalAlignment="Center"
+                      Background="#66a8b1bf" />
+                  <Track
+                      Name="PART_Track"
+                      Orientation="Horizontal"
+                      Height="18"
+                      VerticalAlignment="Center">
+                    <Track.DecreaseButton>
+                      <RepeatButton
+                          Name="PART_DecreaseButton"
+                          Focusable="False"
+                          IsTabStop="False"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch">
+                        <RepeatButton.Template>
+                          <ControlTemplate>
+                            <Border Background="Transparent" />
+                          </ControlTemplate>
+                        </RepeatButton.Template>
+                      </RepeatButton>
+                    </Track.DecreaseButton>
+                    <Track.IncreaseButton>
+                      <RepeatButton
+                          Name="PART_IncreaseButton"
+                          Focusable="False"
+                          IsTabStop="False"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch">
+                        <RepeatButton.Template>
+                          <ControlTemplate>
+                            <Border Background="Transparent" />
+                          </ControlTemplate>
+                        </RepeatButton.Template>
+                      </RepeatButton>
+                    </Track.IncreaseButton>
+                    <Thumb
+                        Name="thumb"
+                        Width="12"
+                        Height="12"
+                        MinWidth="12"
+                        MinHeight="12"
+                        Cursor="Hand">
+                      <Thumb.Template>
+                        <ControlTemplate>
+                          <Ellipse Width="12" Height="12" Fill="#f0b429" />
+                        </ControlTemplate>
+                      </Thumb.Template>
+                    </Thumb>
+                  </Track>
+                </Panel>
+              </ControlTemplate>
+            </Setter>
+          </Style>
+        </ControlTheme>
+      </Border.Resources>
+      <Grid ColumnDefinitions="*,*">
+        <TextBlock
+            x:Name="StatusBoardStatsText"
+            Grid.Column="0"
+            VerticalAlignment="Center"
+            FontSize="11"
+            TextTrimming="CharacterEllipsis" />
+
+        <StackPanel
+            Grid.Column="1"
+            Orientation="Horizontal"
+            Spacing="8"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center">
+          <Slider
+              x:Name="StatusZoomSlider"
+              Theme="{StaticResource StatusZoomSliderTheme}"
+              Width="120"
+              MinWidth="90"
+              VerticalAlignment="Center"
+              TickFrequency="5"
+              IsSnapToTickEnabled="True"
+              ToolTip.Tip="UI zoom" />
+          <StackPanel
+              Orientation="Horizontal"
+              Spacing="2"
+              VerticalAlignment="Center">
+            <Button
+                x:Name="StatusZoomOutButton"
+                Width="22"
+                MinWidth="22"
+                Height="22"
+                MinHeight="22"
+                Padding="0"
+                FontSize="14"
+                FontWeight="SemiBold"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                Content="−"
+                ToolTip.Tip="Zoom out" />
+            <TextBlock
+                x:Name="StatusZoomLabel"
+                Width="40"
+                FontSize="11"
+                FontFamily="Cascadia Mono, Consolas, Courier New"
+                TextAlignment="Center"
+                VerticalAlignment="Center"
+                Text="100%" />
+            <Button
+                x:Name="StatusZoomInButton"
+                Width="22"
+                MinWidth="22"
+                Height="22"
+                MinHeight="22"
+                Padding="0"
+                FontSize="14"
+                FontWeight="SemiBold"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                Content="+"
+                ToolTip.Tip="Zoom in" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Browser-like UI zoom: scale board + Boards page together. -->
+    <LayoutTransformControl x:Name="UiZoomHost">
+      <LayoutTransformControl.LayoutTransform>
+        <ScaleTransform ScaleX="1" ScaleY="1" />
+      </LayoutTransformControl.LayoutTransform>
+      <metaloculus:MetalOculusPaneContainer x:Name="WorkspacePaneContainer">
+        <Grid>
+          <ContentControl x:Name="WelcomeHost" />
+
+          <DockPanel x:Name="DashboardShell" IsVisible="False">
+            <Border
+                x:Name="ProjectHeader"
+                DockPanel.Dock="Top"
+                Padding="24,18"
+                BorderThickness="0,0,0,1">
+              <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="16">
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="14"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Left">
+                  <Button
+                      x:Name="ProjectBackButton"
+                      Width="38"
+                      MinWidth="38"
+                      Height="38"
+                      Padding="0"
+                      VerticalAlignment="Center"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center" />
+
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <ContentControl
+                        x:Name="ProjectNameHost"
+                        FontSize="25"
+                        FontWeight="Bold"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Left" />
+                    <Button
+                        x:Name="ProjectRootText"
+                        FontSize="12"
+                        Padding="0"
+                        HorizontalAlignment="Left"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        ToolTip.Tip="Open folder in file explorer" />
+                  </StackPanel>
+
+                  <StackPanel
+                      x:Name="UndoRedoHost"
+                      Orientation="Horizontal"
+                      Spacing="8"
+                      Margin="14,0,0,0"
+                      VerticalAlignment="Center">
+                    <Button
+                        x:Name="UndoButton"
+                        Width="38"
+                        MinWidth="38"
+                        Height="38"
+                        Padding="0"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center" />
+                    <Button
+                        x:Name="RedoButton"
+                        Width="38"
+                        MinWidth="38"
+                        Height="38"
+                        Padding="0"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center" />
+                  </StackPanel>
+                </StackPanel>
+
+                <StackPanel
+                    x:Name="BoardSearchHost"
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="10"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                  <Button
+                      x:Name="ManageTagsButton"
+                      Width="38"
+                      MinWidth="38"
+                      Height="38"
+                      Padding="0"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center" />
+                  <Grid
+                      x:Name="BoardSearchBoxHost"
+                      Width="320"
+                      MinWidth="220"
+                      MaxWidth="420"
+                      Height="38">
+                    <TextBox
+                        x:Name="BoardSearchBox"
+                        PlaceholderText="Search cards…"
+                        VerticalAlignment="Stretch"
+                        VerticalContentAlignment="Center"
+                        Padding="12,0,36,0"
+                        FontSize="14" />
+                    <Button
+                        x:Name="BoardSearchClearButton"
+                        Width="28"
+                        MinWidth="28"
+                        Height="28"
+                        Margin="0,0,6,0"
+                        Padding="0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        IsVisible="False"
+                        ToolTip.Tip="Clear search" />
+                  </Grid>
+                  <Button
+                      x:Name="BoardSearchButton"
+                      Width="38"
+                      MinWidth="38"
+                      Height="38"
+                      Padding="0"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center"
+                      ToolTip.Tip="Search" />
+                  <StackPanel
+                      x:Name="BoardSearchIncludeDocsHost"
+                      Spacing="2"
+                      VerticalAlignment="Center"
+                      HorizontalAlignment="Center">
+                    <TextBlock
+                        x:Name="BoardSearchIncludeDocsLabel"
+                        Text="Include specs"
+                        FontSize="12"
+                        HorizontalAlignment="Center"
+                        TextAlignment="Center" />
+                    <ToggleSwitch
+                        x:Name="BoardSearchIncludeDocsSwitch"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        OnContent=""
+                        OffContent=""
+                        ToolTip.Tip="Also search card Spec Markdown files" />
+                  </StackPanel>
+                </StackPanel>
+
+                <StackPanel
+                    Grid.Column="2"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Right">
+                  <ToggleButton
+                      x:Name="BoardEditButton"
+                      Width="38"
+                      MinWidth="38"
+                      Height="38"
+                      Padding="0"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center" />
+                  <Button
+                      x:Name="SettingsButton"
+                      Width="38"
+                      MinWidth="38"
+                      Height="38"
+                      Padding="0"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center" />
+                  <ToggleButton
+                      x:Name="HelpButton"
+                      Width="38"
+                      MinWidth="38"
+                      Height="38"
+                      Padding="0"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center"
+                      ToolTip.Tip="Help for this board (F1)" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border
+                x:Name="AgentsDock"
+                DockPanel.Dock="Right"
+                Width="400"
+                MinWidth="320"
+                BorderThickness="1,0,0,0"
+                IsVisible="False">
+              <DockPanel>
+                <Border
+                    x:Name="AgentsDockHeader"
+                    DockPanel.Dock="Top"
+                    Padding="14,10"
+                    BorderThickness="0,0,0,1">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock
+                        Text="Agents"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        VerticalAlignment="Center" />
+                    <Button
+                        x:Name="AgentsDockCloseButton"
+                        Grid.Column="1"
+                        Content="Done"
+                        Padding="10,4"
+                        MinWidth="64" />
+                  </Grid>
+                </Border>
+                <ContentControl
+                    x:Name="AgentsHost"
+                    HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch" />
+              </DockPanel>
+            </Border>
+
+            <Border
+                x:Name="BoardEditDock"
+                DockPanel.Dock="Right"
+                Width="400"
+                MinWidth="320"
+                BorderThickness="1,0,0,0"
+                IsVisible="False">
+              <DockPanel>
+                <Border
+                    x:Name="BoardEditDockHeader"
+                    DockPanel.Dock="Top"
+                    Padding="14,10"
+                    BorderThickness="0,0,0,1">
+                  <TextBlock
+                      Text="Board"
+                      FontSize="15"
+                      FontWeight="SemiBold"
+                      VerticalAlignment="Center" />
+                </Border>
+                <ContentControl
+                    x:Name="BoardEditHost"
+                    HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch" />
+              </DockPanel>
+            </Border>
+
+            <ContentControl x:Name="DashboardContentHost"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch" />
+          </DockPanel>
+        </Grid>
+
+        <metaloculus:MetalOculusPane x:Name="CardDocumentPanel"
+                           PaneId="card-document"
+                           Title="Card Document"
+                           Order="1"
+                           DefaultPlacement="Right"
+                           DefaultLeftDockWidth="640"
+                           DefaultRightDockWidth="640"
+                           DefaultFloatingWidth="760"
+                           DefaultFloatingHeight="820"
+                           MinimumDockWidth="360"
+                           MinimumFloatingSize="320"
+                           MinWidth="360"
+                           FloatingMinWidth="420"
+                           FloatingMinHeight="520"
+                           HasNativeHostedContent="True"
+                           IsTitleLink="True"
+                           IsVisible="False">
+          <metaloculus:MetalOculusPane.TitleLeadingContent>
+            <Button x:Name="CardDocumentBackButton"
+                    Width="26"
+                    MinWidth="26"
+                    Height="26"
+                    Padding="0"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    IsEnabled="False" />
+          </metaloculus:MetalOculusPane.TitleLeadingContent>
+        </metaloculus:MetalOculusPane>
+
+        <metaloculus:MetalOculusPane x:Name="HelpPanel"
+                           PaneId="help"
+                           Title="Help"
+                           Order="0"
+                           DefaultPlacement="Right"
+                           DefaultLeftDockWidth="480"
+                           DefaultRightDockWidth="480"
+                           DefaultFloatingWidth="520"
+                           DefaultFloatingHeight="640"
+                           MinimumDockWidth="320"
+                           MinimumFloatingSize="280"
+                           MinWidth="320"
+                           FloatingMinWidth="360"
+                           FloatingMinHeight="420"
+                           HasNativeHostedContent="True"
+                           IsTitleLink="False"
+                           IsVisible="False">
+          <metaloculus:MetalOculusPane.TitleLeadingContent>
+            <Button x:Name="HelpBackButton"
+                    Width="26"
+                    MinWidth="26"
+                    Height="26"
+                    Padding="0"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    IsEnabled="False" />
+          </metaloculus:MetalOculusPane.TitleLeadingContent>
+        </metaloculus:MetalOculusPane>
+      </metaloculus:MetalOculusPaneContainer>
+    </LayoutTransformControl>
+  </DockPanel>
+</Window>

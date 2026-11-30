@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Dodalu
+GenericName=Kanban Board
+Comment=Kanban board for project folders
+Exec=dodalu %U
+Icon=${SNAP}/meta/gui/dodalu.png
+Terminal=false
+Categories=Development;ProjectManagement;
+Keywords=kanban;board;cards;project;
+StartupNotify=true
+StartupWMClass=Dodalu

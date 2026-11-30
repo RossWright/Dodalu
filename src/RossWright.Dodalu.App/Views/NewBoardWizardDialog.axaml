@@ -1,0 +1,385 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.NewBoardWizardDialog"
+    Title="New board"
+    Width="820"
+    Height="640"
+    MinWidth="760"
+    MinHeight="560"
+    WindowStartupLocation="CenterOwner"
+    CanResize="True"
+    CanMinimize="False"
+    CanMaximize="False"
+    ShowInTaskbar="False"
+    WindowDecorations="BorderOnly">
+  <Border x:Name="DialogRoot">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+      <!-- Title area -->
+      <Border
+          x:Name="TitleBar"
+          Padding="24,20,24,16"
+          BorderThickness="0,0,0,1">
+        <StackPanel Spacing="4">
+          <TextBlock
+              x:Name="TitleText"
+              Text="New board"
+              FontSize="20"
+              FontWeight="SemiBold" />
+          <TextBlock
+              x:Name="SubtitleText"
+              Text="Choose where it lives, then pick structure and look."
+              FontSize="13"
+              Opacity="0.85"
+              TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <!-- Progress timeline -->
+      <Border
+          x:Name="TimelineBar"
+          Grid.Row="1"
+          Padding="20,14,20,12"
+          BorderThickness="0,0,0,1">
+        <Grid x:Name="TimelineHost" />
+      </Border>
+
+      <!-- Step content (clips so it cannot cover the footer) -->
+      <Border
+          Grid.Row="2"
+          Padding="24,16,24,12"
+          ClipToBounds="True">
+        <Panel>
+          <ScrollViewer
+              x:Name="ContentScroll"
+              HorizontalScrollBarVisibility="Disabled"
+              VerticalScrollBarVisibility="Auto">
+            <Panel MinHeight="200">
+              <StackPanel x:Name="StepDestination" Spacing="12">
+                <TextBlock
+                    Text="Where should this board live?"
+                    FontWeight="SemiBold"
+                    FontSize="14" />
+                <RadioButton x:Name="DestQuick" Content="Quick board (on this computer)" IsChecked="True" />
+                <RadioButton x:Name="DestNewFolder" Content="New project folder…" />
+                <RadioButton x:Name="DestExistingFolder" Content="Existing project folder…" />
+                <RadioButton x:Name="DestTrelloImport" Content="Import Trello board from JSON (quick board)" />
+                <StackPanel
+                    x:Name="TrelloImportPanel"
+                    Spacing="8"
+                    Margin="24,0,0,0"
+                    IsVisible="False">
+                  <TextBlock
+                      Text="To export from Trello: open your board while logged in, then add .json to the end of the browser URL to download the board JSON."
+                      TextWrapping="Wrap"
+                      Opacity="0.75"
+                      FontSize="11" />
+                  <Button
+                      x:Name="TrelloChooseFileButton"
+                      Content="Choose Trello JSON…"
+                      HorizontalAlignment="Left" />
+                  <TextBlock
+                      x:Name="TrelloImportPathText"
+                      IsVisible="False"
+                      FontSize="11"
+                      Opacity="0.75"
+                      TextWrapping="Wrap" />
+                  <TextBlock
+                      x:Name="TrelloImportSummaryText"
+                      IsVisible="False"
+                      FontSize="11"
+                      Opacity="0.85"
+                      TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock
+                    x:Name="FolderPathText"
+                    TextWrapping="Wrap"
+                    Opacity="0.85"
+                    FontSize="12"
+                    IsVisible="False" />
+              </StackPanel>
+
+              <StackPanel x:Name="StepName" Spacing="12" IsVisible="False">
+                <TextBlock Text="Board name" FontWeight="SemiBold" FontSize="14" />
+                <TextBox
+                    x:Name="NameBox"
+                    MaxLength="80"
+                    PlaceholderText="Board name" />
+                <StackPanel
+                    x:Name="NewProjectPathPanel"
+                    Spacing="12"
+                    IsVisible="False">
+                  <TextBlock Text="Project folder" FontWeight="SemiBold" FontSize="14" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox
+                        x:Name="ProjectFolderPathBox"
+                        PlaceholderText="Project folder path" />
+                    <Button
+                        x:Name="ProjectFolderBrowseButton"
+                        Grid.Column="1"
+                        Content="…"
+                        MinWidth="40"
+                        Padding="8,4"
+                        ToolTip.Tip="Choose the projects folder (parent of this board)." />
+                  </Grid>
+                  <TextBlock
+                      x:Name="SetDefaultProjectPathLink"
+                      TextWrapping="Wrap"
+                      FontSize="12"
+                      Cursor="Hand"
+                      IsVisible="False"
+                      ToolTip.Tip="Save this projects folder as the default for new boards." />
+                </StackPanel>
+              </StackPanel>
+            </Panel>
+          </ScrollViewer>
+
+          <Grid
+              x:Name="StepStructure"
+              ColumnDefinitions="0.42*,16,0.58*"
+              RowDefinitions="Auto,Auto,*"
+              IsVisible="False">
+            <TextBlock
+                Grid.ColumnSpan="3"
+                Text="Structure template"
+                FontWeight="SemiBold"
+                FontSize="14" />
+            <TextBlock
+                Grid.Row="1"
+                Grid.ColumnSpan="3"
+                Text="Stages, tags, and optional starter cards (titles and summaries only)."
+                TextWrapping="Wrap"
+                Opacity="0.85"
+                FontSize="12"
+                Margin="0,6,0,10" />
+            <ListBox
+                x:Name="StructureList"
+                Grid.Row="2"
+                MinWidth="160"
+                VerticalAlignment="Stretch" />
+            <Border
+                x:Name="StructurePreviewChrome"
+                Grid.Row="2"
+                Grid.Column="2"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12"
+                ClipToBounds="True"
+                VerticalAlignment="Stretch">
+              <ScrollViewer
+                  HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="StructurePreviewHost" Spacing="14" />
+              </ScrollViewer>
+            </Border>
+          </Grid>
+
+          <Grid
+              x:Name="StepLook"
+              ColumnDefinitions="0.42*,16,0.58*"
+              RowDefinitions="Auto,Auto,*"
+              IsVisible="False">
+            <TextBlock
+                Grid.ColumnSpan="3"
+                Text="Look / theme"
+                FontWeight="SemiBold"
+                FontSize="14" />
+            <TextBlock
+                x:Name="RecommendedLookHint"
+                Grid.Row="1"
+                Grid.ColumnSpan="3"
+                FontSize="12"
+                Opacity="0.85"
+                TextWrapping="Wrap"
+                Margin="0,6,0,10" />
+            <ListBox
+                x:Name="LookList"
+                Grid.Row="2"
+                MinWidth="160"
+                VerticalAlignment="Stretch" />
+            <Border
+                x:Name="LookPreviewChrome"
+                Grid.Row="2"
+                Grid.Column="2"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="8"
+                ClipToBounds="True"
+                VerticalAlignment="Stretch">
+              <Border
+                  x:Name="LookPreviewHost"
+                  CornerRadius="6"
+                  ClipToBounds="True"
+                  MinHeight="180"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch" />
+            </Border>
+          </Grid>
+
+          <ScrollViewer
+              x:Name="SettingsScroll"
+              HorizontalScrollBarVisibility="Disabled"
+              VerticalScrollBarVisibility="Auto"
+              IsVisible="False">
+            <Grid
+                x:Name="StepSettings"
+                ColumnDefinitions="*,16,*"
+                ColumnSpacing="0">
+              <StackPanel Spacing="12">
+                <Border
+                    x:Name="StagesGroup"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="Stages" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="Put stage title on its own row" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                      <ToggleSwitch x:Name="StageTitleOnOwnRowSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="Center stage titles" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                      <ToggleSwitch x:Name="CenterStageTitlesSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="Show stage card counts" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                      <ToggleSwitch x:Name="ShowStageCardCountsSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="Show bucket card counts" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                      <ToggleSwitch x:Name="ShowBucketCardCountsSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="Show Stage Tag Filter Button" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                      <ToggleSwitch x:Name="ShowTagFiltersSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="Show Board Tag Filter Button" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                      <ToggleSwitch x:Name="ShowBoardTagFilterSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="Show card operations on stage headers" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                      <ToggleSwitch x:Name="UseColumnHeaderCardOpsSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+
+                <Border
+                    x:Name="EffortTrackingGroup"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock
+                          Text="Effort Tracking"
+                          FontWeight="SemiBold"
+                          VerticalAlignment="Center"
+                          TextWrapping="Wrap"
+                          Margin="0,0,12,0" />
+                      <ToggleSwitch
+                          x:Name="UseEffortSwitch"
+                          Grid.Column="1"
+                          VerticalAlignment="Center"
+                          OnContent=""
+                          OffContent=""
+                          ToolTip.Tip="Show remaining-effort bubbles on cards, stages, and buckets. Work history lives in dodalu.work.json." />
+                    </Grid>
+                    <StackPanel
+                        x:Name="EffortTrackingDetails"
+                        Spacing="8"
+                        IsVisible="False">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Hide effort if none set" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                        <ToggleSwitch x:Name="HideEmptyEffortBubblesSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                      </Grid>
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Show remaining effort" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                        <ToggleSwitch x:Name="ShowRemainingEffortSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                      </Grid>
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Show spent effort" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                        <ToggleSwitch x:Name="ShowSpentEffortSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                      </Grid>
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Agents may change effort &amp; work" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                        <ToggleSwitch x:Name="AllowMcpEffortWritesSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                      </Grid>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <Border
+                  x:Name="CardsGroup"
+                  Grid.Column="2"
+                  BorderThickness="1"
+                  CornerRadius="8"
+                  Padding="12"
+                  VerticalAlignment="Top">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Cards" FontWeight="SemiBold" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Show card numbers on cards" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                    <ToggleSwitch x:Name="UseNumbersSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Show tags on cards" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                    <ToggleSwitch x:Name="ShowTagsOnCardsSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Show attachment count" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                    <ToggleSwitch x:Name="ShowAttachmentCountSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Show spec document icons on cards" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                    <ToggleSwitch x:Name="UseSpecsSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Archive removed cards" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                    <ToggleSwitch x:Name="UseCardArchiveSwitch" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </ScrollViewer>
+        </Panel>
+      </Border>
+
+      <!-- Button area -->
+      <Border
+          x:Name="FooterBar"
+          Grid.Row="3"
+          Padding="24,14,24,18"
+          BorderThickness="0,1,0,0"
+          ZIndex="1">
+        <Grid ColumnDefinitions="*,Auto">
+          <Button
+              x:Name="CancelButton"
+              Content="Cancel"
+              MinWidth="96"
+              HorizontalContentAlignment="Center"
+              HorizontalAlignment="Left" />
+          <StackPanel
+              Grid.Column="1"
+              Orientation="Horizontal"
+              Spacing="10"
+              HorizontalAlignment="Right">
+            <Button
+                x:Name="BackButton"
+                Content="Back"
+                MinWidth="96"
+                HorizontalContentAlignment="Center"
+                IsVisible="False" />
+            <Button
+                x:Name="NextButton"
+                Content="Next"
+                MinWidth="112"
+                FontWeight="SemiBold"
+                HorizontalContentAlignment="Center" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

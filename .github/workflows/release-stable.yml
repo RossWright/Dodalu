@@ -1,0 +1,147 @@
+name: Release stable
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Pack version without leading v (e.g. 2026.0.0). Empty = promote from ref."
+        required: false
+        type: string
+      ref:
+        description: "Git tag or SHA to pack (promote a beta). Empty = this run's commit."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  resolve-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      lane: ${{ steps.ver.outputs.lane }}
+      pack_ref: ${{ steps.ver.outputs.pack_ref }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ inputs.ref || github.sha }}
+
+      - id: ver
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          chmod +x tools/dodalu-version.sh
+          PACK_REF="${INPUT_REF:-${{ github.sha }}}"
+          if [[ -n "${INPUT_VERSION}" ]]; then
+            VERSION="${INPUT_VERSION#v}"
+          elif [[ -n "${INPUT_REF}" ]]; then
+            VERSION="$(./tools/dodalu-version.sh promote-stable "${INPUT_REF#v}")"
+          else
+            echo "Provide version and/or ref." >&2
+            exit 1
+          fi
+          LANE="$(./tools/dodalu-version.sh lane "$VERSION")"
+          if [[ "$LANE" != "stable" ]]; then
+            echo "Not a stable version ($VERSION / $LANE)." >&2
+            exit 1
+          fi
+          if ! git rev-parse "v${VERSION}" >/dev/null 2>&1; then
+            git tag "v${VERSION}"
+            git push origin "v${VERSION}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "lane=stable" >> "$GITHUB_OUTPUT"
+          echo "pack_ref=$PACK_REF" >> "$GITHUB_OUTPUT"
+          echo "Packaging version $VERSION from $PACK_REF"
+
+  pack-windows:
+    needs: resolve-version
+    if: needs.resolve-version.outputs.lane == 'stable'
+    runs-on: windows-latest
+    environment: release
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve-version.outputs.pack_ref }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            8.0.x
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install vpk
+        shell: pwsh
+        run: dotnet tool update -g vpk
+
+      - name: Pack and sign win-stable
+        shell: pwsh
+        env:
+          AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ secrets.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+          AZURE_TRUSTED_SIGNING_ACCOUNT: ${{ secrets.AZURE_TRUSTED_SIGNING_ACCOUNT }}
+          AZURE_TRUSTED_SIGNING_PROFILE: ${{ secrets.AZURE_TRUSTED_SIGNING_PROFILE }}
+        run: |
+          $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
+          ./tools/pack-velopack.ps1 -Channel win-stable -Version "${{ needs.resolve-version.outputs.version }}" -Configuration Release
+
+      - name: Publish win-stable feed
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          chmod +x tools/ci-publish-channel.sh tools/publish-feed.sh tools/publish-github-release.sh tools/dodalu-version.sh
+          ./tools/ci-publish-channel.sh \
+            --channel win-stable \
+            --version "${{ needs.resolve-version.outputs.version }}"
+
+  pack-linux:
+    needs: resolve-version
+    if: needs.resolve-version.outputs.lane == 'stable'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve-version.outputs.pack_ref }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install vpk
+        run: |
+          dotnet tool update -g vpk
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Pack linux-stable
+        run: |
+          chmod +x tools/publish-dodalu.sh tools/pack-velopack.sh tools/pack-deb.sh tools/publish-feed.sh tools/ci-publish-channel.sh
+          ./tools/pack-velopack.sh linux-stable --version "${{ needs.resolve-version.outputs.version }}"
+
+      - name: Publish linux-stable feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./tools/ci-publish-channel.sh \
+            --channel linux-stable \
+            --version "${{ needs.resolve-version.outputs.version }}" \

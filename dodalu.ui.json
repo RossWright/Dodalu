@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "projectId": "dodalu",
+  "appearance": {
+    "backgroundColor": "#22271D",
+    "cardBackgroundColor": "",
+    "cardForegroundColor": "",
+    "selectionColor": "#fec33d",
+    "selectionForegroundColor": "",
+    "changeSelectedCardColors": false,
+    "bucketColor": "",
+    "bucketForegroundColor": "",
+    "bucketCardColor": "",
+    "bucketCardForegroundColor": "",
+    "wallpaperFile": "art/happy_robot.png",
+    "wallpaperMode": "zoom",
+    "columnOpacity": 0.8
+  },
+  "summaryDisplayLength": 200,
+  "features": {
+    "useNumbers": false,
+    "showTagsOnCards": true,
+    "showAttachmentCount": true,
+    "confirmAttachmentCopies": true,
+    "confirmAttachmentCopyOverMb": 25,
+    "showTagFilters": false,
+    "showBoardTagFilter": false,
+    "useSpecs": true,
+    "showStageBucketCardCounts": false,
+    "showStageCardCounts": false,
+    "showBucketCardCounts": true,
+    "useColumnHeaderCardOps": false,
+    "stageTitleOnOwnRow": false,
+    "centerStageTitles": false,
+    "hideEmptyEffortBubbles": false,
+    "showRemainingEffort": true,
+    "showSpentEffort": false,
+    "showProjectPath": false,
+    "showUndoRedo": false,
+    "searchChrome": "hidden",
+    "searchIncludeSpecs": false,
+    "archiveChrome": "icon",
+    "coverImagePosition": "betweenTitleAndSummary"
+  },
+  "stages": [
+    {
+      "id": "to-do",
+      "backgroundColor": "#4a4a4a",
+      "width": 2
+    },
+    {
+      "id": "new-column",
+      "backgroundColor": "#1e3a5f",
+      "width": 2
+    },
+    {
+      "id": "doing",
+      "backgroundColor": "#6b3a3a",
+      "width": 1
+    },
+    {
+      "id": "new-stage",
+      "backgroundColor": "#2b3340",
+      "width": 1
+    }
+  ],
+  "tags": [
+    {
+      "id": "website",
+      "color": "#64b5f6"
+    },
+    {
+      "id": "bug",
+      "color": "#e57373"
+    },
+    {
+      "id": "linux",
+      "color": "#81c784"
+    },
+    {
+      "id": "release",
+      "color": "#7986cb"
+    },
+    {
+      "id": "test",
+      "color": "#64b5f6"
+    },
+    {
+      "id": "windows",
+      "color": "#64b5f6"
+    },
+    {
+      "id": "macos",
+      "color": "#64b5f6"
+    },
+    {
+      "id": "ux",
+      "color": "#64b5f6"
+    }
+  ],
+  "themeMode": "system",
+  "useSharedLook": true,
+  "seedHash": "7D6EAB93EF24A7B4A198046FF652CBFA819A7B0551D46CA784B411C7EA84CB9B",
+  "seedUpdatedUtc": "2026-08-16T17:09:15.2183192+00:00"
+}

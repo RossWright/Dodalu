@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Dodalu: Single-player Kanban</title>
+  <meta name="description" content="Dodalu is a free, customizable, single-player kanban app that lives on your computer and works with optional AI agents.">
+  <meta property="og:title" content="Dodalu: Single-player Kanban">
+  <meta property="og:description" content="A free, customizable desktop kanban app. No account, no required cloud, no usage limits.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dodalu.com/">
+  <meta property="og:image" content="https://dodalu.com/assets/og-share.png">
+  <meta name="theme-color" content="#edf0f4">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <button class="theme-float" data-theme-toggle><span data-theme-icon>☾</span></button>
+
+  <main>
+    <section class="hero">
+      <h1><img class="hero-logo" src="assets/logo.png" alt=""><span>Dodalu:</span> Single-player Kanban</h1>
+      <div class="hero-body">
+        <div class="hero-copy">
+          <p class="lede">
+            Dodalu (doo-DUH-loo) is a simple "cards in columns" desktop app for keeping track of projects or organizing your thoughts.
+            You can completely customize how it looks and works.
+            All your data lives on your computer, so no server, no account, no usage limits.
+            Your AI agents can reliably operate on your boards via MCP.
+          </p>
+          <p class="lede">
+            It is free and open source, under the Apache License 2.0 with the Commons Clause.
+          </p>
+          <div class="actions">
+            <a class="button" href="#download">Get Dodalu</a>
+            <a class="button" href="https://github.com/RossWright/Dodalu">Source</a>
+          </div>
+        </div>
+        <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Dodalu screenshots">
+          <div class="carousel-viewport">
+            <figure class="carousel-slide is-active" data-slide>
+              <img src="assets/hero-board.webp" alt="Dodalu showing a kanban board with To Do, Doing, Test, and Done stages">
+              <figcaption>The board keeps every stage in sight.</figcaption>
+            </figure>
+            <figure class="carousel-slide" data-slide aria-hidden="true">
+              <img src="assets/stage-widths-and-collapse.jpg" alt="Dodalu showing a wide To Do stage and a collapsed Archived stage">
+              <figcaption>Make room where you need it, and collapse what you don’t.</figcaption>
+            </figure>
+            <figure class="carousel-slide" data-slide aria-hidden="true">
+              <img src="assets/welcome.webp" alt="Dodalu welcome screen and New Board wizard">
+              <figcaption>Keep recent boards together and start the next one your way.</figcaption>
+            </figure>
+            <figure class="carousel-slide" data-slide aria-hidden="true">
+              <img src="assets/docs-pane.webp" alt="Dodalu with a card’s Markdown document open beside the board">
+              <figcaption>Open the useful detail without losing the board.</figcaption>
+            </figure>
+          </div>
+          <button class="carousel-arrow previous" type="button" data-carousel-previous aria-label="Previous screenshot">←</button>
+          <button class="carousel-arrow next" type="button" data-carousel-next aria-label="Next screenshot">→</button>
+          <div class="carousel-dots" role="group" aria-label="Choose screenshot">
+            <button class="is-active" type="button" data-carousel-dot="0" aria-label="Show board screenshot" aria-current="true"></button>
+            <button type="button" data-carousel-dot="1" aria-label="Show adjustable stages screenshot"></button>
+            <button type="button" data-carousel-dot="2" aria-label="Show boards catalog screenshot"></button>
+            <button type="button" data-carousel-dot="3" aria-label="Show card document screenshot"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="board-section" id="features">
+      <div class="section-heading">
+        <h2>Everything that’s in it.</h2>
+        <p>Dodalu started simple. Then I started using it to work on it and it got fancy. I got more ideas, but
+          <a href="https://github.com/RossWright/Dodalu/issues">what ideas do YOU have?</a></p>
+      </div>
+      <div class="feature-board">
+        <article class="feature-stage coral">
+          <header><h3>Start a board</h3></header>
+          <div class="feature-card"><h4>Windows and Linux today</h4><p>Current public beta builds are available for Windows and Linux. A public macOS build still needs hands-on testers.</p></div>
+          <div class="feature-card"><h4>Your boards, remembered</h4><p>The welcome screen keeps a sortable catalog of recent boards so you can get back to work quickly.</p><button class="media-link" type="button" data-media="assets/welcome.webp" data-media-title="Your boards, remembered" data-media-copy="The welcome screen keeps recent boards within reach. Sort them, reorder them, or start another without digging through folders.">See the boards screen <span>↗</span></button></div>
+          <div class="feature-card"><h4>A guided start</h4><p>Choose a location, name, structure, look, and settings in the New Board wizard.</p><button class="media-link" type="button" data-media="assets/welcome.webp" data-media-title="Start a board your way" data-media-copy="The New Board wizard walks through where the board lives, what it is called, its starting structure, appearance, and optional settings.">See the wizard <span>↗</span></button></div>
+          <div class="feature-card"><h4>Quick or project-based</h4><p>Keep a quick board on this computer or put one inside a new or existing project folder.</p></div>
+          <div class="feature-card"><h4>Bring a Trello board</h4><p>Import lists, cards, labels, and checklists from a Trello JSON export (just add .json to your Trello URL and download it).</p></div>
+        </article>
+        <article class="feature-stage gold">
+          <header><h3>Make it yours</h3></header>
+          <div class="feature-card"><h4>Stages that fit the work</h4><p>Name, color, resize, collapse, and reorder stages instead of settling for somebody else’s workflow.</p><button class="media-link" type="button" data-media="assets/stage-widths-and-collapse.jpg" data-media-title="Stages that fit the work" data-media-copy="Give a busy stage room for several card stacks, keep quieter stages narrow, and collapse a stage when you only need to know it’s there.">See stages in action <span>↗</span></button></div>
+          <div class="feature-card"><h4>More than one look</h4><p>Choose a built-in theme, board wallpaper, and colors for cards, selections, and buckets.</p><button class="media-link" type="button" data-media="assets/board-appearance-presets.jpg" data-media-title="Make the board recognizable" data-media-copy="Load a preset look, choose a wallpaper, change stage opacity, and tune colors for the board, cards, buckets, and selections.">See an appearance <span>↗</span></button></div>
+          <div class="feature-card"><h4>Cards with enough context</h4><p>Add a title, summary, and colored tags without making every card into a form.</p></div>
+          <div class="feature-card"><h4>Markdown when you need it</h4><p>Open a card’s document beside the board. Preview it, edit it in Dodalu, or use your usual editor.</p><button class="media-link" type="button" data-media="assets/docs-pane.webp" data-media-title="The card document stays beside the board" data-media-copy="Select a card and its Markdown opens in a docked pane. Preview by default, switch to editing when needed, or open the file in your usual editor.">See the document pane <span>↗</span></button></div>
+          <div class="feature-card"><h4>Buckets inside stages</h4><p>Group related cards one level deep without adding another stage or inventing a tag system.</p></div>
+        </article>
+        <article class="feature-stage blue">
+          <header><h3>Work the board</h3></header>
+          <div class="feature-card"><h4>Search the useful parts</h4><p>Search titles and summaries, and include card documents when you need to look deeper.</p><button class="media-link" type="button" data-media="assets/docs-pane.webp" data-media-title="Search cards—and their documents" data-media-copy="The board header searches card titles and summaries. Turn on Include specs when the phrase you remember is buried in a card’s Markdown document.">See search in context <span>↗</span></button></div>
+          <div class="feature-card"><h4>Filter with tags</h4><p>Use colored project tags on cards, then filter the whole board or a single stage.</p><button class="media-link" type="button" data-media="assets/hero-board.webp" data-media-title="Tags without a separate database" data-media-copy="Colored tags are visible directly on cards. Use them to filter the whole board or narrow one particular stage.">See tags on cards <span>↗</span></button></div>
+          <div class="feature-card"><h4>Archive without losing it</h4><p>Move finished cards out of the way and restore them later. Permanent deletion stays optional.</p></div>
+          <div class="feature-card"><h4>Undo and redo</h4><p>Back out board changes when a tidy-up goes sideways.</p></div>
+          <div class="feature-card"><h4>Move cards between boards</h4><p>Cut, copy, paste, copy-to, or drag cards across open Dodalu windows.</p></div>
+          <div class="feature-card"><h4>Track effort, if that helps</h4><p>Add estimates and work entries when a card needs more than a done-or-not-done answer.</p></div>
+        </article>
+        <article class="feature-stage green">
+          <header><h3>Keep control</h3></header>
+          <div class="feature-card"><h4>No account. No required cloud.</h4><p>Dodalu’s board data stays on your computer unless you choose to sync the files yourself.</p></div>
+          <div class="feature-card"><h4>JSON boards, Markdown notes</h4><p>Keep ordinary, inspectable files with the project instead of trapping the useful parts in a service.</p></div>
+          <div class="feature-card"><h4>Agents can use it too</h4><p>Optional MCP lets Cursor, Claude Desktop, Codex, or Copilot create, update, and move cards.</p></div>
+          <div class="feature-card"><h4>Updates in the app</h4><p>Windows and Linux builds can check GitHub Releases and update themselves.</p></div>
+          <div class="feature-card with-cover"><img class="card-cover" src="assets/mascot.webp" alt="Dodalu’s robot"><h4>Every feature is in the app</h4><p>There is no premium tier, account, or usage limit. The source is in the same repository as the installers.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="download" id="download">
+      <div class="section-heading download-heading">
+        <h2>Get Dodalu.</h2>
+        <p>Developed and tested on Windows and Ubuntu. The macOS build is not public yet.
+          <a href="mailto:ross@dodalu.com?subject=Dodalu%20macOS%20testing">Interested in helping test it?</a></p>
+      </div>
+      <div class="download-board">
+        <article class="download-stage windows">
+          <header><h3>Windows</h3></header>
+          <div class="download-card">
+            <div class="download-meta">
+              <span class="channel stable">Stable</span>
+              <span class="version-bubble unavailable">Not published</span>
+            </div>
+            <h4>Not published yet</h4>
+            <p>Use the current beta for now.</p>
+          </div>
+          <div class="download-card featured">
+            <div class="download-meta">
+              <span class="channel beta">Beta</span>
+              <span class="version-bubble" data-version-channel="win-beta">2026.0.0-beta.15</span>
+            </div>
+            <h4>Windows Setup</h4>
+            <p>The exe installs for current user and has auto-update. An msi is coming soon.</p>
+            <div class="package-links">
+              <a class="download-link" id="download-win-exe-beta" href="https://github.com/RossWright/Dodalu/releases">GitHub Releases <span>↓</span></a>
+              <a class="download-disabled-link" id="download-win-msi-beta">Download .msi <span>↓</span></a>
+            </div>
+            <button class="windows-warning-callout" type="button" data-windows-help-open>
+              <span class="warning-icon" aria-hidden="true">!</span>
+              <span><strong>Edge and Windows may warn you</strong><small>Dodalu is signed, but its download reputation is still new. See both short walkthroughs.</small></span>
+              <span class="callout-arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </article>
+        <article class="download-stage linux">
+          <header><h3>Linux</h3></header>
+          <div class="download-card">
+            <div class="download-meta"><span class="channel stable">Stable</span><span class="version-bubble unavailable">Not published</span></div>
+            <h4>Not published yet</h4>
+            <p>Use the current beta for now.</p>
+          </div>
+          <div class="download-card featured">
+            <div class="download-meta">
+              <span class="channel beta">Beta</span>
+              <span class="version-bubble" data-version-channel="linux-beta">2026.0.0-beta.15</span>
+            </div>
+            <h4>Pick your package</h4>
+            <p>Use the portable AppImage or install the Debian / Ubuntu package. More options coming soon.</p>
+            <div class="package-links">
+              <a class="download-link" id="download-linux-appimage-beta" href="https://github.com/RossWright/Dodalu/releases">AppImage <span>↓</span></a>
+              <a class="download-link" id="download-linux-deb-beta" href="https://github.com/RossWright/Dodalu/releases">.deb <span>↓</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="download-stage mac">
+          <header><h3>macOS</h3></header>
+          <div class="download-card">
+            <div class="download-meta">
+              <span class="channel stable">Stable</span>
+              <span class="version-bubble unavailable">Not published</span>
+            </div>
+            <h4>Not published yet</h4>
+            <p>There is no public macOS build yet.</p>
+          </div>
+          <div class="download-card">
+            <div class="download-meta">
+              <span class="channel beta">Beta</span>
+              <span class="version-bubble unavailable">Not published</span>
+            </div>
+            <h4>Not published yet</h4>
+            <p>I need a few Apple Silicon users willing to test installation, basic board use, and updates before calling this public.</p>
+            <a class="download-link" href="mailto:ross@dodalu.com?subject=Dodalu%20macOS%20testing">Help test macOS <span>↗</span></a>
+          </div>
+        </article>
+      </div>
+      <p class="download-note">
+        Bugs, macOS testing, feature ideas:
+        <a href="https://github.com/RossWright/Dodalu/issues">open a GitHub issue</a>.
+        I actually read them.
+      </p>
+    </section>
+  </main>
+
+  <dialog class="media-dialog" data-media-dialog>
+    <button class="dialog-close" type="button" data-media-close aria-label="Close">×</button>
+    <div class="dialog-layout">
+      <div class="dialog-media"><img data-media-image alt=""><video data-media-video controls playsinline hidden></video></div>
+      <div class="dialog-copy"><h2 data-media-heading></h2><p data-media-text></p></div>
+    </div>
+  </dialog>
+
+  <dialog class="windows-help-dialog" data-windows-help-dialog>
+    <button class="dialog-close" type="button" data-windows-help-close aria-label="Close">×</button>
+    <div class="windows-help-header">
+      <p class="dialog-kicker">While Dodalu builds its Microsoft reputation</p>
+      <h2>Two warnings. Two short paths.</h2>
+      <div class="reputation-explainer">
+        <h3>Why am I seeing this?</h3>
+        <p>Windows checks two things: who signed an app, and whether that signed app has built enough download history. Pross Co is registered as Dodalu’s publisher and every Windows installer is digitally signed, but Microsoft reputation only grows with time and downloads. Until it does, Edge and SmartScreen may call Dodalu unfamiliar. That means “new and uncommon,” not “virus found.”</p>
+      </div>
+      <p class="publisher-check">Only continue if you downloaded from <strong>dodalu.com</strong> and Windows shows the publisher as <strong>Pross Co</strong>.</p>
+    </div>
+    <div class="warning-flows">
+      <section class="warning-flow">
+        <header><div><span>Microsoft Edge</span><h3>Keep the download</h3></div><b>3 clicks</b></header>
+        <ol class="windows-help-steps edge-steps">
+          <li>
+            <figure>
+              <div class="annotated-shot shot-wide" style="--shot-ratio: 578 / 272">
+                <img src="assets/windows-edge-download-warning.png" alt="Edge Downloads panel saying the Dodalu installer is not commonly downloaded">
+                <span class="screenshot-target target-round" style="--target-left: 90%; --target-top: 61%; --target-width: 9%; --target-height: 18%" aria-hidden="true"></span>
+              </div>
+            </figure>
+            <div><span>1</span><p>Open the <strong>•••</strong> menu beside the download.</p></div>
+          </li>
+          <li>
+            <figure>
+              <div class="annotated-shot shot-wide" style="--shot-ratio: 832 / 521">
+                <img src="assets/windows-edge-keep-menu.png" alt="Edge download menu with Keep selected">
+                <span class="screenshot-target" style="--target-left: 79%; --target-top: 50%; --target-width: 29%; --target-height: 13%" aria-hidden="true"></span>
+              </div>
+            </figure>
+            <div><span>2</span><p>Choose <strong>Keep</strong>.</p></div>
+          </li>
+          <li>
+            <figure>
+              <div class="annotated-shot shot-tall" style="--shot-ratio: 590 / 815">
+                <img src="assets/windows-edge-trust-dialog.png" alt="Edge trust dialog with Keep anyway in the Delete menu">
+                <span class="screenshot-target" style="--target-left: 83%; --target-top: 95%; --target-width: 31%; --target-height: 8%" aria-hidden="true"></span>
+              </div>
+            </figure>
+            <div><span>3</span><p>Choose <strong>Keep anyway</strong>.</p></div>
+          </li>
+        </ol>
+      </section>
+      <section class="warning-flow">
+        <header><div><span>Windows SmartScreen</span><h3>Run the installer</h3></div><b>2 clicks</b></header>
+        <ol class="windows-help-steps smartscreen-steps">
+          <li>
+            <figure>
+              <div class="annotated-shot shot-tall" style="--shot-ratio: 847 / 797">
+                <img src="assets/windows-smartscreen-more-info.png" alt="Windows protected your PC dialog with a More info link">
+                <span class="screenshot-target" style="--target-left: 10.5%; --target-top: 27%; --target-width: 20%; --target-height: 7%" aria-hidden="true"></span>
+              </div>
+            </figure>
+            <div><span>1</span><p>Click <strong>More info</strong>.</p></div>
+          </li>
+          <li>
+            <figure>
+              <div class="annotated-shot shot-tall" style="--shot-ratio: 847 / 797">
+                <img src="assets/windows-smartscreen-run-anyway.png" alt="Windows protected your PC dialog showing Pross Co and a Run anyway button">
+                <span class="screenshot-target" style="--target-left: 64%; --target-top: 91%; --target-width: 20%; --target-height: 8%" aria-hidden="true"></span>
+              </div>
+            </figure>
+            <div><span>2</span><p>Confirm the publisher is <strong>Pross Co</strong>, then click <strong>Run anyway</strong>.</p></div>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </dialog>
+
+  <footer class="site-footer"><span>© <span data-year></span> <a href="https://pross.co/">Pross Co</a></span><a href="privacy.html">Privacy</a><a href="license.html">License</a><a href="https://github.com/RossWright/Dodalu">Source</a></footer>
+  <script src="site.js"></script>
+</body>
+</html>

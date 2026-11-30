@@ -1,0 +1,49 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.BucketCreateDialog"
+    MinWidth="360"
+    MaxWidth="440">
+  <Border
+      x:Name="DialogRoot"
+      Padding="20"
+      CornerRadius="10"
+      BorderThickness="1">
+    <StackPanel Spacing="14">
+      <StackPanel x:Name="StagePanel" Spacing="6">
+        <TextBlock Text="Stage" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <Button
+              x:Name="StageBox"
+              MinHeight="36"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Stretch"
+              Padding="2" />
+          <Button
+              x:Name="DeleteButton"
+              Grid.Column="1"
+              Width="32"
+              MinWidth="32"
+              Height="32"
+              Padding="0"
+              HorizontalContentAlignment="Center"
+              VerticalContentAlignment="Center"
+              VerticalAlignment="Center"
+              IsVisible="False" />
+        </Grid>
+      </StackPanel>
+      <StackPanel Spacing="6">
+        <TextBlock Text="Title" />
+        <TextBox
+            x:Name="TitleBox"
+            MaxLength="80"
+            PlaceholderText="Bucket title"
+            VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel Spacing="6">
+        <TextBlock Text="Tags" />
+        <WrapPanel x:Name="SelectedTagsPanel" Orientation="Horizontal" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

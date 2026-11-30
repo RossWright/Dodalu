@@ -1,0 +1,180 @@
+name: Release beta
+
+on:
+  push:
+    tags:
+      - "v*-beta*"
+      - "v*.*.*-*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Pack version without leading v (e.g. 2026.0.0-19). Empty = promote from ref."
+        required: false
+        type: string
+      ref:
+        description: "Git tag or SHA to pack (promote). Empty = this run's commit."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  resolve-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      lane: ${{ steps.ver.outputs.lane }}
+      pack_ref: ${{ steps.ver.outputs.pack_ref }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ inputs.ref || github.sha }}
+
+      - id: ver
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          chmod +x tools/dodalu-version.sh
+          PACK_REF="${INPUT_REF:-${{ github.sha }}}"
+          VERSION=""
+          LANE="skip"
+
+          if [[ "$EVENT" == "workflow_dispatch" && -n "${INPUT_VERSION}" ]]; then
+            VERSION="${INPUT_VERSION#v}"
+            LANE="$(./tools/dodalu-version.sh lane "$VERSION")"
+          elif [[ "$EVENT" == "workflow_dispatch" && -n "${INPUT_REF}" ]]; then
+            SOURCE="${INPUT_REF#v}"
+            VERSION="$(./tools/dodalu-version.sh promote-beta "$SOURCE")"
+            LANE="beta"
+          elif [[ "$EVENT" == "push" ]]; then
+            VERSION="${REF_NAME#v}"
+            LANE="$(./tools/dodalu-version.sh lane "$VERSION")"
+            PACK_REF="${{ github.sha }}"
+          else
+            echo "Provide version and/or ref." >&2
+            exit 1
+          fi
+
+          if [[ ! "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,3}(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid version: $VERSION" >&2
+            exit 1
+          fi
+          if [[ "$LANE" != "beta" ]]; then
+            echo "Not a beta version ($VERSION / $LANE); skip pack."
+            echo "lane=skip" >> "$GITHUB_OUTPUT"
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            echo "pack_ref=$PACK_REF" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$EVENT" == "workflow_dispatch" ]] && ! git rev-parse "v${VERSION}" >/dev/null 2>&1; then
+            git tag "v${VERSION}"
+            git push origin "v${VERSION}"
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "lane=beta" >> "$GITHUB_OUTPUT"
+          echo "pack_ref=$PACK_REF" >> "$GITHUB_OUTPUT"
+          echo "Packaging version $VERSION from $PACK_REF"
+
+  # Each OS pack job uploads its channel to GitHub Releases on this repo.
+  # Do not upload full installers to Actions artifacts — that quota is tiny and
+  # shared across the account; the public feed is the durable store.
+
+  pack-windows:
+    needs: resolve-version
+    if: needs.resolve-version.outputs.lane == 'beta'
+    runs-on: windows-latest
+    # OIDC federated credential must target this environment (not only branch main).
+    environment: release
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve-version.outputs.pack_ref }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          # net10 for the app; net8 runtime required by Velopack's Artifact Signing dlib
+          dotnet-version: |
+            10.0.x
+            8.0.x
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install vpk
+        shell: pwsh
+        run: dotnet tool update -g vpk
+
+      - name: Pack and sign win-beta
+        shell: pwsh
+        env:
+          AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ secrets.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+          AZURE_TRUSTED_SIGNING_ACCOUNT: ${{ secrets.AZURE_TRUSTED_SIGNING_ACCOUNT }}
+          AZURE_TRUSTED_SIGNING_PROFILE: ${{ secrets.AZURE_TRUSTED_SIGNING_PROFILE }}
+        run: |
+          $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
+          ./tools/pack-velopack.ps1 -Channel win-beta -Version "${{ needs.resolve-version.outputs.version }}" -Configuration Release
+
+      - name: Publish win-beta feed
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          chmod +x tools/ci-publish-channel.sh tools/publish-feed.sh tools/publish-github-release.sh tools/dodalu-version.sh
+          ./tools/ci-publish-channel.sh \
+            --channel win-beta \
+            --version "${{ needs.resolve-version.outputs.version }}"
+
+  pack-linux:
+    needs: resolve-version
+    if: needs.resolve-version.outputs.lane == 'beta'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve-version.outputs.pack_ref }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install vpk
+        run: |
+          dotnet tool update -g vpk
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Pack linux-beta
+        run: |
+          chmod +x tools/publish-dodalu.sh tools/pack-velopack.sh tools/pack-deb.sh tools/publish-feed.sh tools/ci-publish-channel.sh
+          ./tools/pack-velopack.sh linux-beta --version "${{ needs.resolve-version.outputs.version }}"
+
+      - name: Publish linux-beta feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./tools/ci-publish-channel.sh \
+            --channel linux-beta \
+            --version "${{ needs.resolve-version.outputs.version }}"
+
+  # macOS is alpha-only (release-alpha.yml). Do not churn public beta for unsigned zips.

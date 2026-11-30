@@ -1,0 +1,179 @@
+{
+  "comment": {
+    "whatThisIs": "Dodalu board live state for this project. Dodalu owns this file and renders the kanban board from it.",
+    "howDodaluUsesIt": "Dodalu reads stages, cards, tags, and board appearance from this JSON file, watches it for changes, and may rewrite it to keep the schema comment and required defaults current.",
+    "cardStorage": "Cards live in the top-level cards array. Each item is a card or a bucket with exactly one parent (a stage or a bucket). New items need a unique numeric id (00001), title, kind, parent, and order among siblings. Cards may have summary and backingDoc. Buckets contain cards (never buckets). Optional tags[] references tags[].id. Optional isArchived hides the item from normal stages (soft-archive). nextCardNumber advances with each create. features.useCardArchive controls whether remove soft-archives or permanently deletes.",
+    "cardRecordFields": {
+      "id": "Stable numeric card id, zero-padded to at least 5 digits (00001), assigned from nextCardNumber.",
+      "title": "Short card title shown on the board (max 80 characters).",
+      "kind": "card (work item with summary/spec) or bucket (container that holds cards).",
+      "parent": "Exactly one parent: { type: stage, id } or { type: bucket, id }. Buckets parent only to stages. Cards in a bucket do not store a stage.",
+      "index": "Sort order among siblings that share the same parent. Lower numbers appear earlier.",
+      "summary": "Optional summary (Markdown supported). The board card face shows a truncated rendered preview (summaryDisplayLength). Unused on buckets.",
+      "tags": "Optional list of tag ids from tags[].id shown as chips on the card.",
+      "backingDoc": "Canonical versioned Markdown backing document, usually docs/dodalu/cards/\u003Ccard-id\u003E.md. Unused on buckets.",
+      "isArchived": "When true, the card is soft-archived: hidden from normal stages and shown only in Archived.",
+      "archivedAtUtc": "UTC timestamp set when the card was soft-archived; cleared on restore. Archived sorts newest first.",
+      "attachments": "Optional list of project-relative file/folder paths. In-project drops are links; outside-project drops/pastes are copied under docs/dodalu/cards/\u003Ccard-id\u003E/. Each entry has path, optional source (paste|drop|browse|link), optional addedUtc, and optional showOnFace (images only; at most one per card). Unused on buckets."
+    }
+  },
+  "schemaVersion": 7,
+  "projectId": "template",
+  "displayName": "Personal Goals",
+  "createdUtc": "0001-01-01T00:00:00+00:00",
+  "specDocumentsDirectory": "docs/dodalu/cards",
+  "useCardArchive": true,
+  "useEffort": false,
+  "allowMcpEffortWrites": false,
+  "effortSuffix": "pts",
+  "stages": [
+    {
+      "id": "doing",
+      "title": "Soul",
+      "index": 10
+    },
+    {
+      "id": "done",
+      "title": "Mind",
+      "index": 20
+    },
+    {
+      "id": "to-do",
+      "title": "Body",
+      "index": 30
+    },
+    {
+      "id": "new-stage",
+      "title": "Love",
+      "index": 40
+    },
+    {
+      "id": "new-stage-2",
+      "title": "Family",
+      "index": 50
+    },
+    {
+      "id": "new-stage-3",
+      "title": "Social",
+      "index": 60
+    },
+    {
+      "id": "new-stage-5",
+      "title": "Money",
+      "index": 70
+    },
+    {
+      "id": "new-stage-4",
+      "title": "Career",
+      "index": 80
+    }
+  ],
+  "tags": [],
+  "cards": [
+    {
+      "id": "00001",
+      "title": "Body Goals",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 10,
+      "summary": "This column is for goals related to your body\u0027s physical health and fitness. like measurements you want to reach and feats you want to acheive.",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00002",
+      "title": "Soul Goals",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 10,
+      "summary": "This column is for goals related to your inner self, peace of mind, mental health, spiritual and religious life. More about how you feel than what you know.",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00003",
+      "title": "Money Goals",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage-5"
+      },
+      "index": 10,
+      "summary": "The column is for goals related to finances, budgets, debts, investments and material possessions.",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00004",
+      "title": "Mind Goals",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "done"
+      },
+      "index": 10,
+      "summary": "This columns is for goals related to education, knowledge, all areas of personal and skill growth.",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00005",
+      "title": "Love Goals",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": 10,
+      "summary": "This columns is for goals related to the person in your life that means the most to you romantically: spouse, fiance, friend or someone you\u0027ve yet to meet.",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00006",
+      "title": "Family Goals",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage-2"
+      },
+      "index": 10,
+      "summary": "This column is for goals related to those related to you by blood or law: your children, siblings, parents, grandparents, etc.",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00007",
+      "title": "Social Goals",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage-3"
+      },
+      "index": 10,
+      "summary": "This column is for goals related to your friends, communities, clubs and societies.",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00008",
+      "title": "Career Goals",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage-4"
+      },
+      "index": 10,
+      "summary": "This column is for goals related to the thing you do in life to provide materially for yourself and those who depend on you - your job",
+      "tags": [],
+      "isArchived": false
+    }
+  ],
+  "nextCardNumber": 9
+}

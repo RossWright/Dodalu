@@ -1,0 +1,31 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.DisableArchiveDialog"
+    Title="Turn off card archive"
+    Width="460"
+    Height="340"
+    MinWidth="420"
+    MinHeight="300"
+    WindowStartupLocation="CenterOwner"
+    CanResize="False"
+    CanMinimize="False"
+    CanMaximize="False"
+    ShowInTaskbar="False"
+    WindowDecorations="Full">
+  <Border x:Name="DialogRoot" Padding="20">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,16,0,0">
+        <Button x:Name="CancelButton" Content="Cancel" MinWidth="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        <Button x:Name="ConfirmButton" Content="Continue" MinWidth="110" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+      </StackPanel>
+
+      <StackPanel Spacing="14">
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
+        <RadioButton x:Name="MoveCardsOption" Content="Move archived cards to a stage" IsChecked="True" />
+        <ComboBox x:Name="TargetColumnBox" MinHeight="36" HorizontalAlignment="Stretch" />
+        <RadioButton x:Name="DeleteCardsOption" Content="Delete archived cards forever" />
+      </StackPanel>
+    </DockPanel>
+  </Border>
+</Window>

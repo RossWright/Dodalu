@@ -1,0 +1,148 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="clr-namespace:RossWright.Dodalu.App.Views"
+    x:Class="RossWright.Dodalu.App.Views.CardEditDialog"
+    MinWidth="420"
+    MaxWidth="520"
+    x:Name="Root">
+  <Border
+      x:Name="DialogRoot"
+      Padding="20"
+      CornerRadius="10"
+      BorderThickness="1">
+    <Grid x:Name="ContentGrid" ColumnDefinitions="*" ColumnSpacing="16">
+      <StackPanel x:Name="LeftFields" Spacing="14">
+        <StackPanel x:Name="StagePanel" Spacing="6">
+          <TextBlock Text="Stage" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Button
+                x:Name="StageBox"
+                MinHeight="36"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Stretch"
+                Padding="2" />
+            <Button
+                x:Name="DeleteButton"
+                Grid.Column="1"
+                Width="32"
+                MinWidth="32"
+                Height="32"
+                Padding="0"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                VerticalAlignment="Center"
+                IsVisible="False" />
+          </Grid>
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="Title" />
+          <TextBox
+              x:Name="TitleBox"
+              MaxLength="80"
+              PlaceholderText="Card title"
+              VerticalAlignment="Center" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="Summary" />
+          <Panel x:Name="SummaryEditorHost" />
+        </StackPanel>
+
+        <StackPanel x:Name="TagsPanel" Spacing="6">
+          <TextBlock Text="Tags" />
+          <WrapPanel x:Name="SelectedTagsPanel" Orientation="Horizontal" />
+        </StackPanel>
+
+        <StackPanel x:Name="SpecsPanel" Spacing="6">
+          <TextBlock Text="Spec" />
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+            <Button
+                x:Name="SpecLinkButton"
+                HorizontalAlignment="Left"
+                HorizontalContentAlignment="Left"
+                VerticalAlignment="Center"
+                Padding="0"
+                Background="Transparent"
+                BorderThickness="0"
+                Cursor="Hand" />
+            <Button
+                x:Name="BrowseBackingDocButton"
+                Grid.Column="1"
+                Width="32"
+                MinWidth="32"
+                Height="32"
+                Padding="0"
+                Content="…"
+                FontSize="16"
+                FontWeight="Bold"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Browse for a Markdown file" />
+            <Button
+                x:Name="ClearSpecButton"
+                Grid.Column="2"
+                Width="32"
+                MinWidth="32"
+                Height="32"
+                Padding="0"
+                Content="×"
+                FontSize="18"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Clear spec" />
+          </Grid>
+        </StackPanel>
+
+        <views:CardAttachmentsSection x:Name="AttachmentsSection" />
+
+      </StackPanel>
+
+      <StackPanel
+          x:Name="WorkPanel"
+          Grid.Column="1"
+          Spacing="8"
+          IsVisible="False"
+          MinWidth="280">
+        <Grid
+            x:Name="InitialEstimatePanel"
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="12"
+            IsVisible="False">
+          <TextBlock
+              Text="Initial effort estimate"
+              VerticalAlignment="Center" />
+          <TextBox
+              x:Name="InitialEstimateBox"
+              Grid.Column="1"
+              Width="88"
+              MinWidth="72"
+              HorizontalAlignment="Right"
+              HorizontalContentAlignment="Right"
+              PlaceholderText="0" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="Work" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button
+              x:Name="AddWorkButton"
+              Grid.Column="1"
+              Content="Add"
+              MinWidth="64"
+              Padding="10,4" />
+        </Grid>
+        <TextBlock
+            x:Name="WorkTotalsText"
+            FontSize="12"
+            Opacity="0.85"
+            TextWrapping="Wrap" />
+        <ScrollViewer
+            MaxHeight="360"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+          <StackPanel x:Name="WorkEntriesHost" Spacing="0" />
+        </ScrollViewer>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

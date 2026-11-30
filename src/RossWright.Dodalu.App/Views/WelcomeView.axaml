@@ -1,0 +1,183 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="clr-namespace:RossWright.Dodalu.App.Views"
+    x:Class="RossWright.Dodalu.App.Views.WelcomeView">
+  <Grid>
+    <views:TiledWallpaperControl x:Name="TileBackground" />
+
+    <Grid RowDefinitions="Auto,*">
+      <!-- Full-bleed chrome so title/actions stay readable on the tiled wallpaper. -->
+      <Border
+          x:Name="TopChromeBar"
+          Padding="28,14,28,14"
+          BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+            <Image
+                x:Name="RobotImage"
+                Width="48"
+                Height="48"
+                Stretch="Uniform" />
+            <TextBlock
+                x:Name="WelcomeTitleText"
+                Text="Welcome to Dodalu"
+                FontSize="28"
+                FontWeight="Bold"
+                VerticalAlignment="Center" />
+          </StackPanel>
+
+          <StackPanel
+              Grid.Column="1"
+              Orientation="Horizontal"
+              Spacing="8"
+              VerticalAlignment="Center"
+              HorizontalAlignment="Right">
+            <Button
+                x:Name="SortButton"
+                Width="40"
+                MinWidth="40"
+                Height="40"
+                Padding="0"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Sort boards" />
+            <ToggleButton
+                x:Name="AboutButton"
+                Width="40"
+                MinWidth="40"
+                Height="40"
+                Padding="0"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Settings" />
+            <Button
+                x:Name="AgentsButton"
+                Width="40"
+                MinWidth="40"
+                Height="40"
+                Padding="0"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Agents" />
+            <ToggleButton
+                x:Name="HelpButton"
+                Width="40"
+                MinWidth="40"
+                Height="40"
+                Padding="0"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Help for Boards (F1)" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Settings docks beside tiles, under chrome — same pattern as Board edit under project header. -->
+      <DockPanel Grid.Row="1">
+        <Border
+            x:Name="AppSettingsDock"
+            DockPanel.Dock="Right"
+            Width="400"
+            MinWidth="320"
+            BorderThickness="1,0,0,0"
+            IsVisible="False">
+          <DockPanel>
+            <Border
+                x:Name="AppSettingsDockHeader"
+                DockPanel.Dock="Top"
+                Padding="14,10"
+                BorderThickness="0,0,0,1">
+              <TextBlock
+                  Text="Settings"
+                  FontSize="15"
+                  FontWeight="SemiBold"
+                  VerticalAlignment="Center" />
+            </Border>
+            <ContentControl
+                x:Name="AppSettingsHost"
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch" />
+          </DockPanel>
+        </Border>
+
+        <ScrollViewer
+            Margin="28,20,28,28"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+          <WrapPanel
+              x:Name="BoardsPanel"
+              Orientation="Horizontal"
+              HorizontalAlignment="Left" />
+        </ScrollViewer>
+      </DockPanel>
+    </Grid>
+
+    <Border
+        x:Name="McpSetupHost"
+        IsVisible="False"
+        MaxWidth="420"
+        MinWidth="320"
+        Margin="24,72,24,24"
+        HorizontalAlignment="Right"
+        VerticalAlignment="Top"
+        BorderThickness="1"
+        CornerRadius="10"
+        Padding="16"
+        BoxShadow="0 8 24 0 #40000000"
+        ZIndex="20">
+      <DockPanel>
+        <Button
+            x:Name="McpCloseButton"
+            DockPanel.Dock="Top"
+            Width="28"
+            MinWidth="28"
+            Height="28"
+            Padding="0"
+            HorizontalAlignment="Right"
+            HorizontalContentAlignment="Center"
+            VerticalContentAlignment="Center"
+            Margin="0,0,0,8" />
+
+        <Button
+            x:Name="McpInstallButton"
+            DockPanel.Dock="Bottom"
+            Content="Install"
+            MinWidth="120"
+            HorizontalAlignment="Right"
+            HorizontalContentAlignment="Center"
+            Margin="0,16,0,0" />
+
+        <StackPanel Spacing="12">
+          <TextBlock
+              x:Name="McpTitleText"
+              FontSize="18"
+              FontWeight="SemiBold"
+              TextWrapping="Wrap" />
+          <TextBlock
+              x:Name="McpMessageText"
+              TextWrapping="Wrap"
+              Opacity="0.85" />
+          <StackPanel x:Name="McpClientsPanel" Spacing="8" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Canvas x:Name="DragGhostLayer" IsHitTestVisible="False" ZIndex="40">
+      <Border
+          x:Name="BoardDropIndicator"
+          Width="3"
+          CornerRadius="2"
+          IsVisible="False"
+          Background="#4c8bf5" />
+      <Border
+          x:Name="DragGhostHost"
+          IsVisible="False"
+          Opacity="0.85"
+          BoxShadow="0 8 24 #66000000"
+          CornerRadius="14">
+        <Image x:Name="DragGhostImage" Stretch="None" />
+      </Border>
+    </Canvas>
+  </Grid>
+</UserControl>

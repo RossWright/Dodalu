@@ -1,0 +1,42 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.SaveBoardTemplateDialog"
+    MinWidth="400"
+    MaxWidth="480">
+  <Border
+      x:Name="DialogRoot"
+      Padding="20"
+      CornerRadius="10"
+      BorderThickness="1">
+    <StackPanel Spacing="14">
+      <TextBlock
+          Text="Save as template"
+          FontSize="18"
+          FontWeight="SemiBold" />
+      <TextBox
+          x:Name="NameBox"
+          MaxLength="80"
+          PlaceholderText="Template name" />
+      <StackPanel Spacing="8">
+        <CheckBox x:Name="StructureCheck" Content="Structure (stages, tags, settings)" IsChecked="True" />
+        <CheckBox
+            x:Name="StarterCardsCheck"
+            Content="Starter cards (titles / summaries / tags — no specs or attachments)"
+            Margin="24,0,0,0"
+            IsChecked="False" />
+        <CheckBox x:Name="LookCheck" Content="Look (colors, wallpaper, theme, display flags)" IsChecked="True" />
+      </StackPanel>
+      <TextBlock
+          x:Name="HintText"
+          TextWrapping="Wrap"
+          Opacity="0.8"
+          FontSize="12"
+          Text="Templates are stored on this computer and can be chosen when creating a board." />
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+        <Button x:Name="CancelButton" Content="Cancel" MinWidth="96" />
+        <Button x:Name="SaveButton" Content="Save" MinWidth="96" FontWeight="SemiBold" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

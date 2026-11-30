@@ -1,0 +1,31 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.RemoveColumnDialog"
+    Title="Remove stage"
+    Width="460"
+    Height="340"
+    MinWidth="420"
+    MinHeight="300"
+    WindowStartupLocation="CenterOwner"
+    CanResize="False"
+    CanMinimize="False"
+    CanMaximize="False"
+    ShowInTaskbar="False"
+    WindowDecorations="Full">
+  <Border x:Name="DialogRoot" Padding="20">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,16,0,0">
+        <Button x:Name="CancelButton" Content="Cancel" MinWidth="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        <Button x:Name="ConfirmButton" Content="Remove" MinWidth="110" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+      </StackPanel>
+
+      <StackPanel Spacing="14">
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
+        <RadioButton x:Name="MoveCardsOption" Content="Move Cards to Another Stage" IsChecked="True" />
+        <ComboBox x:Name="TargetColumnBox" MinHeight="36" HorizontalAlignment="Stretch" />
+        <RadioButton x:Name="ArchiveCardsOption" Content="Archive Cards" />
+      </StackPanel>
+    </DockPanel>
+  </Border>
+</Window>

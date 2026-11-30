@@ -1,0 +1,43 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.AgentSetupConfirmDialog"
+    Title="Confirm setup"
+    Width="640"
+    Height="560"
+    MinWidth="480"
+    MinHeight="320"
+    WindowStartupLocation="CenterOwner"
+    CanResize="True"
+    CanMinimize="False"
+    CanMaximize="False"
+    ShowInTaskbar="False"
+    WindowDecorations="Full">
+  <Border x:Name="DialogRoot" Padding="24">
+    <DockPanel>
+      <StackPanel
+          DockPanel.Dock="Bottom"
+          Orientation="Horizontal"
+          HorizontalAlignment="Right"
+          Spacing="10"
+          Margin="0,20,0,0">
+        <Button
+            x:Name="CancelButton"
+            Content="Cancel"
+            MinWidth="100"
+            HorizontalContentAlignment="Center" />
+        <Button
+            x:Name="ConfirmButton"
+            Content="Continue"
+            MinWidth="120"
+            HorizontalContentAlignment="Center" />
+      </StackPanel>
+
+      <ScrollViewer
+          HorizontalScrollBarVisibility="Disabled"
+          VerticalScrollBarVisibility="Auto">
+        <StackPanel x:Name="SectionsPanel" Spacing="22" />
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</Window>

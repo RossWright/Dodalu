@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "projectId": "31f5125ad6de49e28063592eb1987cd7",
+  "appearance": {
+    "backgroundColor": "#1b1f24",
+    "cardBackgroundColor": "",
+    "cardForegroundColor": "",
+    "selectionColor": "#fec33d",
+    "selectionForegroundColor": "",
+    "changeSelectedCardColors": false,
+    "bucketColor": "",
+    "bucketForegroundColor": "",
+    "bucketCardColor": "",
+    "bucketCardForegroundColor": "",
+    "wallpaperFile": "wallpaper.jpg",
+    "wallpaperMode": "zoom",
+    "columnOpacity": 0.8
+  },
+  "summaryDisplayLength": 160,
+  "features": {
+    "useNumbers": true,
+    "showTagsOnCards": true,
+    "showAttachmentCount": true,
+    "confirmAttachmentCopies": true,
+    "showTagFilters": true,
+    "useSpecs": true,
+    "showStageBucketCardCounts": true,
+    "showStageCardCounts": true,
+    "showBucketCardCounts": true,
+    "useColumnHeaderCardOps": true,
+    "stageTitleOnOwnRow": false,
+    "centerStageTitles": false,
+    "hideEmptyEffortBubbles": false,
+    "showRemainingEffort": true,
+    "showSpentEffort": false
+  },
+  "stages": [
+    {
+      "id": "to-do",
+      "backgroundColor": "#6b3a3a",
+      "width": 1
+    },
+    {
+      "id": "doing",
+      "backgroundColor": "#314235",
+      "width": 1
+    },
+    {
+      "id": "done",
+      "backgroundColor": "#6b5c2e",
+      "width": 1
+    },
+    {
+      "id": "new-stage",
+      "backgroundColor": "#CCCCCC",
+      "width": 1
+    }
+  ],
+  "tags": [],
+  "themeMode": "system",
+  "useSharedLook": false
+}

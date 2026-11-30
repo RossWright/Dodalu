@@ -1,0 +1,46 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.AgentClientPickerDialog"
+    Width="560"
+    MinWidth="520"
+    SizeToContent="Height"
+    WindowStartupLocation="CenterOwner"
+    CanResize="False"
+    ShowInTaskbar="False"
+    WindowDecorations="BorderOnly">
+  <DockPanel Margin="24">
+    <Button
+        x:Name="CloseButton"
+        DockPanel.Dock="Top"
+        Width="28"
+        MinWidth="28"
+        Height="28"
+        Padding="0"
+        HorizontalAlignment="Right"
+        HorizontalContentAlignment="Center"
+        VerticalContentAlignment="Center"
+        Margin="0,0,0,8" />
+
+    <Button
+        x:Name="InstallButton"
+        DockPanel.Dock="Bottom"
+        Content="Install"
+        MinWidth="120"
+        HorizontalAlignment="Right"
+        HorizontalContentAlignment="Center"
+        Margin="0,18,0,0" />
+
+    <StackPanel Spacing="14">
+      <TextBlock
+          x:Name="TitleText"
+          FontSize="20"
+          FontWeight="SemiBold" />
+      <TextBlock
+          x:Name="MessageText"
+          TextWrapping="Wrap"
+          Opacity="0.85" />
+      <StackPanel x:Name="ClientsPanel" Spacing="8" />
+    </StackPanel>
+  </DockPanel>
+</Window>

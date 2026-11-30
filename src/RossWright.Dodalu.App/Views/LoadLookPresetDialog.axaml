@@ -1,0 +1,71 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.LoadLookPresetDialog"
+    Width="560"
+    Height="380"
+    MinWidth="560"
+    MaxWidth="560"
+    MinHeight="380"
+    MaxHeight="380">
+  <Border
+      x:Name="DialogRoot"
+      Padding="16"
+      CornerRadius="10"
+      BorderThickness="1"
+      ClipToBounds="True">
+    <Grid RowDefinitions="Auto,Auto,240,Auto" RowSpacing="10">
+      <TextBlock
+          Text="Load preset look theme"
+          FontSize="16"
+          FontWeight="SemiBold" />
+      <TextBlock
+          Grid.Row="1"
+          Text="Applies colors, wallpaper, stage colors, and system theme. You can undo this."
+          TextWrapping="Wrap"
+          Opacity="0.85"
+          FontSize="12" />
+      <Grid
+          Grid.Row="2"
+          ColumnDefinitions="0.36*,12,0.64*"
+          Height="240">
+        <ListBox
+            x:Name="LookList"
+            VerticalAlignment="Stretch"
+            HorizontalAlignment="Stretch" />
+        <Border
+            x:Name="LookPreviewChrome"
+            Grid.Column="2"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="6"
+            ClipToBounds="True"
+            Height="240">
+          <Border
+              x:Name="LookPreviewHost"
+              CornerRadius="6"
+              ClipToBounds="True"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Stretch" />
+        </Border>
+      </Grid>
+      <StackPanel
+          Grid.Row="3"
+          Orientation="Horizontal"
+          Spacing="10"
+          HorizontalAlignment="Right">
+        <Button
+            x:Name="CancelButton"
+            Content="Cancel"
+            MinWidth="96"
+            MinHeight="32" />
+        <Button
+            x:Name="ApplyButton"
+            Content="Apply"
+            MinWidth="96"
+            MinHeight="32"
+            FontWeight="SemiBold" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

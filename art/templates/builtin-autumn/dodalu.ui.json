@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "projectId": "personal-to-do-2",
+  "appearance": {
+    "backgroundColor": "#1b1f24",
+    "cardBackgroundColor": "",
+    "cardForegroundColor": "",
+    "selectionColor": "#fec33d",
+    "selectionForegroundColor": "",
+    "changeSelectedCardColors": false,
+    "bucketColor": "",
+    "bucketForegroundColor": "",
+    "wallpaperFile": "wallpaper.jpg",
+    "wallpaperMode": "zoom",
+    "columnOpacity": 0.8
+  },
+  "summaryDisplayLength": 160,
+  "features": {
+    "useNumbers": false,
+    "showTagsOnCards": false,
+    "showAttachmentCount": false,
+    "confirmAttachmentCopies": false,
+    "showTagFilters": false,
+    "useSpecs": false,
+    "showStageBucketCardCounts": false,
+    "useColumnHeaderCardOps": false,
+    "stageTitleOnOwnRow": false,
+    "hideEmptyEffortBubbles": false,
+    "showRemainingEffort": true,
+    "showSpentEffort": false
+  },
+  "stages": [
+    {
+      "id": "to-do",
+      "backgroundColor": "#6b3a3a",
+      "width": 1
+    },
+    {
+      "id": "doing",
+      "backgroundColor": "#6b4a2e",
+      "width": 1
+    },
+    {
+      "id": "done",
+      "backgroundColor": "#6b5c2e",
+      "width": 1
+    }
+  ],
+  "tags": [],
+  "themeMode": "system",
+  "useSharedLook": false
+}

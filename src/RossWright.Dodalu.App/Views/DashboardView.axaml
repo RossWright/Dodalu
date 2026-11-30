@@ -1,0 +1,73 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="clr-namespace:RossWright.Dodalu.App.Views"
+    x:Class="RossWright.Dodalu.App.Views.DashboardView">
+  <Grid x:Name="BoardRoot">
+    <Border x:Name="BoardBackgroundLayer" />
+    <views:TiledWallpaperControl
+        x:Name="TiledWallpaperHost"
+        IsHitTestVisible="False"
+        IsVisible="False" />
+    <Image
+        x:Name="WallpaperImage"
+        IsVisible="False"
+        Stretch="Uniform"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center" />
+
+    <!-- Board scrolls horizontally; Archived docks to the window right outside the scroller. -->
+    <DockPanel>
+      <ContentControl
+          x:Name="ArchivedColumnHost"
+          DockPanel.Dock="Right"
+          IsVisible="False"
+          VerticalAlignment="Stretch"
+          Margin="0,18,24,24" />
+      <ScrollViewer
+          x:Name="BoardScroll"
+          Background="{x:Null}"
+          HorizontalScrollBarVisibility="Auto"
+          VerticalScrollBarVisibility="Disabled">
+        <StackPanel
+            x:Name="Board"
+            Margin="24,18,24,24"
+            Orientation="Horizontal"
+            Spacing="16"
+            VerticalAlignment="Stretch" />
+      </ScrollViewer>
+    </DockPanel>
+
+    <Button
+        x:Name="ArchiveIconButton"
+        Width="38"
+        MinWidth="38"
+        Height="38"
+        Padding="0"
+        HorizontalAlignment="Right"
+        VerticalAlignment="Top"
+        Margin="0,18,24,0"
+        ZIndex="20"
+        IsVisible="False"
+        HorizontalContentAlignment="Center"
+        VerticalContentAlignment="Center"
+        ToolTip.Tip="Archived · click to expand" />
+
+    <Canvas x:Name="DragGhostLayer" IsHitTestVisible="False" ZIndex="40">
+      <Border
+          x:Name="CardDropIndicator"
+          Height="3"
+          CornerRadius="2"
+          IsVisible="False"
+          Background="#4c8bf5" />
+      <Border
+          x:Name="DragGhostHost"
+          IsVisible="False"
+          Opacity="0.85"
+          BoxShadow="0 8 24 #66000000"
+          CornerRadius="8">
+        <Image x:Name="DragGhostImage" Stretch="None" />
+      </Border>
+    </Canvas>
+  </Grid>
+</UserControl>

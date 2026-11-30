@@ -1,0 +1,39 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.UpdateAvailableDialog"
+    Width="520"
+    SizeToContent="Height"
+    WindowStartupLocation="CenterOwner"
+    CanResize="False"
+    ShowInTaskbar="False"
+    WindowDecorations="BorderOnly"
+    Title="Update available">
+  <DockPanel Margin="24">
+    <StackPanel
+        DockPanel.Dock="Bottom"
+        Orientation="Horizontal"
+        HorizontalAlignment="Right"
+        Spacing="10"
+        Margin="0,18,0,0">
+      <Button x:Name="SkipButton" Content="Skip for now" MinWidth="110" />
+      <Button x:Name="SaveInstallerButton" Content="Save installer…" MinWidth="140" IsVisible="False" />
+      <Button x:Name="WebsiteButton" Content="Get it from dodalu.com" MinWidth="160" IsVisible="False" />
+      <Button x:Name="ExitButton" Content="Update on exit" MinWidth="120" />
+      <Button x:Name="UpdateButton" Content="Update now" MinWidth="120" />
+    </StackPanel>
+    <StackPanel Spacing="12">
+      <TextBlock Text="Update available" FontSize="20" FontWeight="SemiBold" />
+      <TextBlock
+          x:Name="MessageText"
+          TextWrapping="Wrap"
+          Opacity="0.85" />
+      <TextBlock
+          x:Name="HelpText"
+          Text="Update now downloads and restarts. Update on exit downloads now and applies when the last Dodalu window closes (Linux .deb installs may ask for a password). Skip leaves you on this version until the next check."
+          TextWrapping="Wrap"
+          Opacity="0.7"
+          FontSize="12" />
+    </StackPanel>
+  </DockPanel>
+</Window>

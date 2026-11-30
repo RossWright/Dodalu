@@ -1,0 +1,49 @@
+{
+  "comment": {
+    "whatThisIs": "Dodalu board live state for this project. Dodalu owns this file and renders the kanban board from it.",
+    "howDodaluUsesIt": "Dodalu reads stages, cards, tags, and board appearance from this JSON file, watches it for changes, and may rewrite it to keep the schema comment and required defaults current.",
+    "cardStorage": "Cards live in the top-level cards array. Each item is a card or a bucket with exactly one parent (a stage or a bucket). New items need a unique numeric id (00001), title, kind, parent, and order among siblings. Cards may have summary and backingDoc. Buckets contain cards (never buckets). Optional tags[] references tags[].id. Optional isArchived hides the item from normal stages (soft-archive). nextCardNumber advances with each create. features.useCardArchive controls whether remove soft-archives or permanently deletes.",
+    "cardRecordFields": {
+      "id": "Stable numeric card id, zero-padded to at least 5 digits (00001), assigned from nextCardNumber.",
+      "title": "Short card title shown on the board (max 80 characters).",
+      "kind": "card (work item with summary/spec) or bucket (container that holds cards).",
+      "parent": "Exactly one parent: { type: stage, id } or { type: bucket, id }. Buckets parent only to stages. Cards in a bucket do not store a stage.",
+      "index": "Sort order among siblings that share the same parent. Lower numbers appear earlier.",
+      "summary": "Optional summary (Markdown supported). The board card face shows a truncated rendered preview (summaryDisplayLength). Unused on buckets.",
+      "tags": "Optional list of tag ids from tags[].id shown as chips on the card.",
+      "backingDoc": "Canonical versioned Markdown backing document, usually docs/dodalu/cards/\u003Ccard-id\u003E.md. Unused on buckets.",
+      "isArchived": "When true, the card is soft-archived: hidden from normal stages and shown only in Archived.",
+      "archivedAtUtc": "UTC timestamp set when the card was soft-archived; cleared on restore. Archived sorts newest first.",
+      "attachments": "Optional list of project-relative file/folder paths. In-project drops are links; outside-project drops/pastes are copied under docs/dodalu/cards/\u003Ccard-id\u003E/. Each entry has path, optional source (paste|drop|browse|link), optional addedUtc, and optional showOnFace (images only; at most one per card). Unused on buckets."
+    }
+  },
+  "schemaVersion": 7,
+  "projectId": "template",
+  "displayName": "New Default",
+  "createdUtc": "0001-01-01T00:00:00+00:00",
+  "specDocumentsDirectory": "docs/dodalu/cards",
+  "useCardArchive": true,
+  "useEffort": false,
+  "allowMcpEffortWrites": false,
+  "effortSuffix": "pts",
+  "stages": [
+    {
+      "id": "to-do",
+      "title": "To Do",
+      "index": 10
+    },
+    {
+      "id": "doing",
+      "title": "Doing",
+      "index": 20
+    },
+    {
+      "id": "done",
+      "title": "Done",
+      "index": 30
+    }
+  ],
+  "tags": [],
+  "cards": [],
+  "nextCardNumber": 1
+}

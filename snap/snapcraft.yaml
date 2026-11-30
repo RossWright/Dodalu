@@ -1,0 +1,118 @@
+name: dodalu
+title: Dodalu
+# core26 matches Ubuntu 26.04 hosts for local --destructive-mode packs.
+# Self-contained .NET publish does not rely on base libc for the app payload.
+base: core26
+version: "2026.0.0-19"
+summary: Kanban board for project folders
+description: |
+  Dodalu is a desktop kanban app for managing columns and cards against a
+  project folder. Open any repository or folder as a board, keep card details
+  in Markdown, and optionally connect agent tools via MCP.
+
+  Updates for the Snap build are delivered by snapd (snap refresh), not the
+  in-app Velopack updater used by the Windows Setup / Linux AppImage builds.
+# Apache-2.0 with the Commons Clause is not an SPDX id. Snapd rejects
+# unknown license strings, so omit the field. The store listing can still
+# describe the license. Do not set Apache-2.0 alone; that drops the clause.
+website: https://dodalu.com
+source-code: https://github.com/RossWright/Dodalu
+issues: https://github.com/RossWright/Dodalu/issues
+contact: https://github.com/RossWright
+icon: snap/gui/dodalu.png
+
+grade: devel
+# Strict: project folders under $HOME (home) or /media and /mnt (removable-media).
+# Classic was withdrawn; arbitrary paths outside those locations are out of scope.
+confinement: strict
+compression: lzo
+platforms:
+  amd64:
+    build-on: [amd64]
+    build-for: [amd64]
+
+plugs:
+  desktop:
+    mount-host-font-cache: true
+
+apps:
+  dodalu:
+    command: bin/Dodalu
+    # Same AppStream id as the .deb (com.dodalu.Dodalu) so App Center
+    # treats the Snap and the package as one application.
+    common-id: com.dodalu.Dodalu
+    desktop: meta/gui/com.dodalu.Dodalu.desktop
+    plugs:
+      - desktop
+      - desktop-legacy
+      - wayland
+      - x11
+      - opengl
+      - unity7
+      - gsettings
+      - home
+      - removable-media
+      - network
+    environment:
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "0"
+      # Bundled Avalonia/Skia libs, then staged desktop libraries.
+      LD_LIBRARY_PATH: $SNAP/bin:$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/usr/lib:$LD_LIBRARY_PATH
+      # Tells the app this install can only use home + removable-media.
+      DODALU_SNAP_FILE_ACCESS: home
+      # The home interface cannot read ~/.config or ~/.local. Keep settings
+      # and quick boards in the snap's own writable directory.
+      XDG_CONFIG_HOME: $SNAP_USER_DATA/.config
+      XDG_DATA_HOME: $SNAP_USER_DATA/.local/share
+      XDG_CACHE_HOME: $SNAP_USER_DATA/.cache
+  mcp:
+    command: bin/RossWright.Dodalu.Mcp
+    plugs:
+      - home
+      - removable-media
+    environment:
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "0"
+      LD_LIBRARY_PATH: $SNAP/bin:$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/usr/lib:$LD_LIBRARY_PATH
+      DODALU_SNAP_FILE_ACCESS: home
+      XDG_CONFIG_HOME: $SNAP_USER_DATA/.config
+      XDG_DATA_HOME: $SNAP_USER_DATA/.local/share
+      XDG_CACHE_HOME: $SNAP_USER_DATA/.cache
+
+parts:
+  dodalu:
+    plugin: dump
+    # Staged by tools/pack-snap.sh (self-contained linux-x64 publish output).
+    # Path is relative to the project root (parent of snap/), not this file.
+    source: artifacts/snap/linux-x64-publish
+    source-type: local
+    organize:
+      "*": bin/
+    stage:
+      - bin/*
+    prime:
+      - bin/*
+
+  # core26 has no X11/font stack. GNOME extension does not support core26.
+  desktop-libs:
+    plugin: nil
+    stage-packages:
+      - libfontconfig1
+      - libfreetype6
+      - libx11-6
+      - libxext6
+      - libxrender1
+      - libxi6
+      - libxrandr2
+      - libxcursor1
+      - libxfixes3
+      - libxkbcommon0
+      - libgl1
+      - libglib2.0-0t64
+      - libdbus-1-3
+      - libice6
+      - libsm6
+      - libpng16-16t64
+      - zlib1g
+      - libexpat1
+
+  # Desktop + icon from snap/gui (auto-staged by snapcraft into meta/gui).
+  # No extra part required when files live under snap/gui/.

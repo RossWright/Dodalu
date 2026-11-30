@@ -1,0 +1,67 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.ManageTagsDialog"
+    MinWidth="420"
+    MaxWidth="520"
+    MinHeight="280"
+    VerticalAlignment="Top"
+    HorizontalAlignment="Stretch">
+  <Border
+      x:Name="DialogRoot"
+      Padding="20"
+      CornerRadius="10"
+      BorderThickness="1"
+      VerticalAlignment="Top">
+    <ScrollViewer
+        x:Name="RootScroll"
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto"
+        MaxHeight="420"
+        VerticalAlignment="Top">
+      <StackPanel Spacing="10" VerticalAlignment="Top">
+        <TextBlock
+            x:Name="TitleBlock"
+            Text="Manage tags"
+            FontSize="16"
+            FontWeight="SemiBold"
+            Margin="0,0,0,2" />
+
+        <StackPanel x:Name="TagList" Spacing="10" />
+
+        <Grid
+            ColumnDefinitions="Auto,*,Auto"
+            ColumnSpacing="8">
+          <Button
+              x:Name="NewTagColorButton"
+              Width="32"
+              Height="32"
+              Padding="0"
+              BorderThickness="1"
+              ToolTip.Tip="Change color">
+            <Border
+                x:Name="NewTagColorSwatch"
+                CornerRadius="4"
+                Margin="4" />
+          </Button>
+          <TextBox
+              x:Name="NewTagBox"
+              Grid.Column="1"
+              MaxLength="24"
+              PlaceholderText="New tag name"
+              VerticalContentAlignment="Center" />
+          <Button
+              x:Name="AddTagButton"
+              Grid.Column="2"
+              Width="32"
+              Height="32"
+              MinWidth="32"
+              Padding="0"
+              HorizontalContentAlignment="Center"
+              VerticalContentAlignment="Center"
+              ToolTip.Tip="Add tag" />
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>

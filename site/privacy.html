@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy — Dodalu</title>
+  <meta
+    name="description"
+    content="How Dodalu handles privacy: local boards, no accounts, no marketing analytics."
+  />
+  <meta property="og:title" content="Privacy — Dodalu" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dodalu.com/privacy.html" />
+  <meta name="theme-color" content="#1c2a2e" />
+  <link rel="icon" href="assets/icon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <button class="theme-float" data-theme-toggle><span data-theme-icon>☾</span></button>
+
+  <main id="top" class="legal">
+    <article class="legal-inner">
+      <a class="legal-home" href="/" aria-label="Dodalu home">
+        <img src="assets/logo.png" width="32" height="32" alt="" />
+        <span>Dodalu</span>
+      </a>
+      <h1>Privacy policy</h1>
+      <p class="legal-meta">Last updated 29 November 2026</p>
+
+      <p>
+        Dodalu is desktop software for local project boards. This site and the
+        app are operated by <a href="https://pross.co/">Pross Co</a> (“we”). We do not run user accounts,
+        marketing analytics, or advertising on dodalu.com.
+      </p>
+
+      <h2>The desktop app</h2>
+      <p>
+        Boards live in <code>dodalu.json</code> and Markdown files on your
+        machine. We do not host your cards, documents, or project folders.
+        Opening a project does not create a Dodalu cloud account.
+      </p>
+      <p>
+        Installed builds may check GitHub Releases for updates. That request
+        goes to GitHub and can include technical data such as IP address and a
+        user agent, the same way a browser download would.
+      </p>
+
+      <h2>This website</h2>
+      <p>
+        dodalu.com is a static site on GitHub Pages. We do not embed
+        first-party analytics, cookies for tracking, or signup forms. GitHub
+        may log requests (IP address, user agent, referring URL) as part of
+        hosting. See
+        <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.
+      </p>
+      <p>
+        Pages load fonts from Google Fonts. Google may receive your IP address
+        and related request data. See
+        <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.
+      </p>
+
+      <h2>What we do not collect</h2>
+      <ul>
+        <li>Board contents, card Markdown, or source trees from the app</li>
+        <li>Marketing cookies or third-party ad pixels on this site</li>
+        <li>Account profiles or usage dashboards</li>
+      </ul>
+
+      <h2>Your choices</h2>
+      <p>
+        You can download and use Dodalu without an account. Email
+        <a href="mailto:ross@dodalu.com">ross@dodalu.com</a> if you want a copy
+        of a message you sent us deleted or corrected, unless we must keep it
+        for legal reasons.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about this policy:
+        <a href="https://github.com/RossWright/Dodalu/issues">open an issue on GitHub</a>
+        or email
+        <a href="mailto:ross@dodalu.com">ross@dodalu.com</a>.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <span>© <span id="year"></span> <a href="https://pross.co/">Pross Co</a></span>
+    <a href="/">Dodalu</a>
+    <a href="license.html">License</a>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

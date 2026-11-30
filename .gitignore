@@ -1,0 +1,24 @@
+# Local per-machine shell (never share)
+shell.json
+
+
+# Build outputs
+bin/
+obj/
+.tmp/
+
+# snapcraft host build trees (pack-snap.sh --destructive-mode)
+parts/
+prime/
+stage/
+*.snap
+
+docs/.obsidian/
+
+# Legacy local folders (safe to delete if present)
+artifacts/
+
+# Local pack / deploy-key scratch (never commit private keys)
+.craft/
+
+.vs

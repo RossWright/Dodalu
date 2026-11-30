@@ -1,0 +1,98 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Dodalu</AssemblyName>
+    <RootNamespace>RossWright.Dodalu.App</RootNamespace>
+    <Product>Dodalu</Product>
+    <AssemblyTitle>Dodalu</AssemblyTitle>
+    <Description>Dodalu</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\art\logo.ico</ApplicationIcon>
+    <Version>2026.0.0</Version>
+    <InformationalVersion>2026.0.0-beta.18</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\..\art\logo.png" Link="Assets\logo.png" />
+    <AvaloniaResource Include="..\..\art\logo.ico" Link="Assets\logo.ico" />
+    <!-- Side-by-side for taskbar/shortcut IconLocation (AUMID relaunch icon). -->
+    <Content Include="..\..\art\logo.ico" Link="logo.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <AvaloniaResource Include="..\..\art\bg_tile.png" Link="Assets\bg_tile.png" />
+    <AvaloniaResource Include="..\..\art\agent.png" Link="Assets\agent.png" />
+    <AvaloniaResource Include="..\..\art\happy_robot.png" Link="Assets\happy_robot.png" />
+    <AvaloniaResource Include="..\..\art\dance_robot.png" Link="Assets\dancing_robot.png" />
+    <AvaloniaResource Include="Help\**\*.md" />
+    <Content Include="..\..\art\templates\**\*" Link="BuiltInTemplates\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- Win32 Start tiles (VirtualBox-style): large transparent PNGs + solid brand BackgroundColor. -->
+  <ItemGroup>
+    <Content Include="..\..\art\tiles\Dodalu.VisualElementsManifest.xml" Link="Dodalu.VisualElementsManifest.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\art\tiles\Dodalu_150px.png" Link="Dodalu_150px.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\art\tiles\Dodalu_70px.png" Link="Dodalu_70px.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RossWright.MetalOculus.Avalonia\RossWright.MetalOculus.Avalonia.csproj" />
+    <ProjectReference Include="..\RossWright.Dodalu.Core\RossWright.Dodalu.Core.csproj" />
+    <!-- Build MCP with the app and copy it beside the UI so registration/probe work from bin/. -->
+    <ProjectReference Include="..\RossWright.Dodalu.Mcp\RossWright.Dodalu.Mcp.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.1" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.1" />
+    <PackageReference Include="Markdig" Version="1.3.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.3" />
+    <PackageReference Include="RossWright.MetalChain" Version="2026.2.0" />
+    <PackageReference Include="Velopack" Version="1.2.0" />
+  </ItemGroup>
+
+  <Target Name="CopyDodaluMcpBesideApp" AfterTargets="Build">
+    <PropertyGroup>
+      <_McpTfOut>$(MSBuildThisFileDirectory)..\RossWright.Dodalu.Mcp\bin\$(Configuration)\$(TargetFramework)\</_McpTfOut>
+      <_McpOutputDir>$(_McpTfOut)</_McpOutputDir>
+      <!-- RID publish lands under netXX/<rid>/; prefer that when present. -->
+      <_McpOutputDir Condition="'$(RuntimeIdentifier)' != '' And Exists('$(_McpTfOut)$(RuntimeIdentifier)\RossWright.Dodalu.Mcp.dll')">$(_McpTfOut)$(RuntimeIdentifier)\</_McpOutputDir>
+      <_McpDestExe>$(TargetDir)RossWright.Dodalu.Mcp.exe</_McpDestExe>
+    </PropertyGroup>
+
+    <!-- Cursor (and other clients) keep RossWright.Dodalu.Mcp.exe running from the app bin folder. -->
+    <Exec Condition="Exists('$(_McpDestExe)')" Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\..\tools\stop-dodalu-mcp.ps1&quot; -Path &quot;$(_McpDestExe)&quot;" IgnoreExitCode="true" StandardOutputImportance="high" StandardErrorImportance="low" />
+
+    <ItemGroup>
+      <_McpBesideApp Include="$(_McpOutputDir)RossWright.Dodalu.Mcp.dll" Condition="Exists('$(_McpOutputDir)RossWright.Dodalu.Mcp.dll')" />
+      <_McpBesideApp Include="$(_McpOutputDir)RossWright.Dodalu.Mcp.exe" Condition="Exists('$(_McpOutputDir)RossWright.Dodalu.Mcp.exe')" />
+      <_McpBesideApp Include="$(_McpOutputDir)RossWright.Dodalu.Mcp" Condition="Exists('$(_McpOutputDir)RossWright.Dodalu.Mcp')" />
+      <_McpBesideApp Include="$(_McpOutputDir)RossWright.Dodalu.Mcp.deps.json" Condition="Exists('$(_McpOutputDir)RossWright.Dodalu.Mcp.deps.json')" />
+      <_McpBesideApp Include="$(_McpOutputDir)RossWright.Dodalu.Mcp.runtimeconfig.json" Condition="Exists('$(_McpOutputDir)RossWright.Dodalu.Mcp.runtimeconfig.json')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_McpBesideApp)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" Retries="5" RetryDelayMilliseconds="400" Condition="'@(_McpBesideApp)' != ''" />
+  </Target>
+</Project>

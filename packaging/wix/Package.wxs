@@ -1,0 +1,129 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!--
+    Dual-purpose MSI. IT silent:
+      msiexec /i Dodalu.msi ALLUSERS=1 /qn
+      msiexec /i Dodalu.msi MSIINSTALLPERUSER=1 ALLUSERS="" /qn
+    Interactive: WixUI_Advanced offers Everyone (Program Files, admin) or
+    Just me (%LocalAppData%\Programs, no admin).
+    Phone-home off: DISABLEUPDATES=1 (sidecar + registry). See docs/IT.md.
+  -->
+  <Package
+      Name="Dodalu"
+      Manufacturer="Pross Co"
+      Version="$(var.MsiVersion)"
+      UpgradeCode="90e73730-bf6b-4ab0-a03c-6527315d7a97"
+      Scope="perUserOrMachine"
+      InstallerVersion="500">
+    <SummaryInformation Description="Dodalu desktop kanban (per-machine or per-user)" />
+    <MajorUpgrade
+        DowngradeErrorMessage="A newer version of Dodalu is already installed."
+        Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon" SourceFile="..\..\art\logo.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPHELPLINK" Value="https://dodalu.com" />
+    <Property Id="ARPURLINFOABOUT" Value="https://dodalu.com" />
+    <Property Id="ARPCOMMENTS" Value="MSI install. Can check for a newer MSI (not apply it). ALLUSERS=1 for Program Files; MSIINSTALLPERUSER=1 for this user; DISABLEUPDATES=1 turns checks off." />
+    <Property Id="DISABLEUPDATES" Secure="yes" />
+    <Property Id="ApplicationFolderName" Value="Dodalu" />
+    <Property Id="WixAppFolder" Value="WixPerMachineFolder" />
+
+    <ui:WixUI Id="WixUI_Advanced" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="WixUIBanner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="WixUIDialog.bmp" />
+
+    <Feature Id="Main" Title="Dodalu" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuPerMachine" />
+      <ComponentRef Id="StartMenuPerUser" />
+      <ComponentRef Id="NoPhoneHomeSidecar" />
+      <ComponentRef Id="NoPhoneHomeMachinePolicy" />
+      <ComponentRef Id="NoPhoneHomeUserPolicy" />
+    </Feature>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="APPLICATIONFOLDER" Name="Dodalu" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Dodalu" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="AppFiles" Directory="APPLICATIONFOLDER">
+      <Files Include="!(bindpath.Publish)**">
+        <Exclude Files="!(bindpath.Publish)**\*.pdb" />
+      </Files>
+    </ComponentGroup>
+
+    <Component Id="StartMenuPerMachine" Directory="ApplicationProgramsFolder" Guid="c4d2a8e1-7b19-4f3e-9a60-1d8c5e2f7044" Condition="ALLUSERS">
+      <Shortcut
+          Id="DodaluStartMenuMachine"
+          Name="Dodalu"
+          Description="Dodalu"
+          Target="[APPLICATIONFOLDER]Dodalu.exe"
+          WorkingDirectory="APPLICATIONFOLDER"
+          Icon="AppIcon" />
+      <RemoveFolder Id="ApplicationProgramsFolderMachine" On="uninstall" />
+      <RegistryValue
+          Root="HKLM"
+          Key="Software\Pross Co\Dodalu"
+          Name="StartMenu"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+    </Component>
+
+    <Component Id="NoPhoneHomeSidecar" Directory="APPLICATIONFOLDER" Guid="7f3a1c2e-9d84-4b21-8e6a-2c5f0d91a4b7" Condition="DISABLEUPDATES=1">
+      <File Source="dodalu-no-phone-home" Name="dodalu-no-phone-home" KeyPath="yes" />
+    </Component>
+    <Component Id="NoPhoneHomeMachinePolicy" Directory="APPLICATIONFOLDER" Guid="a12c4e8f-3b70-4d19-9f2e-6d80c1a5b394" Condition="DISABLEUPDATES=1 AND ALLUSERS">
+      <RegistryValue
+          Root="HKLM"
+          Key="Software\Pross Co\Dodalu"
+          Name="DisableUpdateChecks"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+    </Component>
+    <Component Id="NoPhoneHomeUserPolicy" Directory="APPLICATIONFOLDER" Guid="b8e2d0f1-6c45-4a33-91be-0f7d2a8c6e15" Condition="DISABLEUPDATES=1 AND NOT ALLUSERS">
+      <RegistryValue
+          Root="HKCU"
+          Key="Software\Pross Co\Dodalu"
+          Name="DisableUpdateChecks"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+    </Component>
+
+    <Component Id="StartMenuPerUser" Directory="ApplicationProgramsFolder" Guid="e9b1c0d4-2a76-4f11-8c3e-5a7d90b24e18" Condition="NOT ALLUSERS">
+      <Shortcut
+          Id="DodaluStartMenuUser"
+          Name="Dodalu"
+          Description="Dodalu"
+          Target="[APPLICATIONFOLDER]Dodalu.exe"
+          WorkingDirectory="APPLICATIONFOLDER"
+          Icon="AppIcon" />
+      <RemoveFolder Id="ApplicationProgramsFolderUser" On="uninstall" />
+      <RegistryValue
+          Root="HKCU"
+          Key="Software\Pross Co\Dodalu"
+          Name="StartMenu"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+    </Component>
+
+    <CustomAction
+        Id="UninstallCleanup"
+        Directory="APPLICATIONFOLDER"
+        ExeCommand="Dodalu.exe --uninstall-cleanup"
+        Execute="immediate"
+        Return="ignore"
+        Impersonate="yes" />
+    <InstallExecuteSequence>
+      <Custom Action="UninstallCleanup" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

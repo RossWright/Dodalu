@@ -1,0 +1,50 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.AgentsFlyout"
+    MinWidth="440">
+  <Border
+      x:Name="RootBorder"
+      Padding="20"
+      CornerRadius="10"
+      BorderThickness="1">
+    <DockPanel>
+      <StackPanel
+          DockPanel.Dock="Bottom"
+          Orientation="Horizontal"
+          HorizontalAlignment="Right"
+          Spacing="10"
+          Margin="0,14,0,0">
+        <Button
+            x:Name="TestMcpServerButton"
+            Content="Test MCP"
+            MinWidth="100"
+            HorizontalContentAlignment="Center" />
+        <Button
+            x:Name="RefreshMcpStatusButton"
+            Content="Refresh"
+            MinWidth="100"
+            HorizontalContentAlignment="Center" />
+      </StackPanel>
+
+      <StackPanel Spacing="12">
+          <TextBlock
+              Text="Agents"
+              FontSize="16"
+              FontWeight="SemiBold" />
+          <TextBlock
+              Text="Dodalu MCP lets AI agents read, add, edit, reorder, and remove cards. They cannot change board settings."
+              TextWrapping="Wrap"
+              Opacity="0.8" />
+          <Border
+              BorderThickness="1"
+              BorderBrush="#566173"
+              CornerRadius="8"
+              Padding="0"
+              ClipToBounds="True">
+            <StackPanel x:Name="McpClientsPanel" Spacing="0" />
+          </Border>
+        </StackPanel>
+    </DockPanel>
+  </Border>
+</UserControl>

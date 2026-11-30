@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "builtin-goals",
+  "name": "Goals",
+  "createdUtc": "2026-09-07T00:00:00+00:00",
+  "updatedUtc": "2026-09-07T00:00:00+00:00",
+  "hasStructure": true,
+  "hasLook": true,
+  "hasStarterCards": true,
+  "isBuiltIn": true,
+  "wallpaperFileName": "wallpaper.jpg"
+}

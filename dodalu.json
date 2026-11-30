@@ -1,0 +1,1531 @@
+{
+  "comment": {
+    "whatThisIs": "Dodalu board live state for this project. Dodalu owns this file and renders the kanban board from it.",
+    "howDodaluUsesIt": "Dodalu reads stages, cards, tags, and board appearance from this JSON file, watches it for changes, and may rewrite it to keep the schema comment and required defaults current.",
+    "cardStorage": "Cards live in the top-level cards array. Each item is a card or a bucket with exactly one parent (a stage or a bucket). New items need a unique numeric id (00001), title, kind, parent, and order among siblings. Cards may have summary and backingDoc. Buckets contain cards (never buckets). Optional tags[] references tags[].id. Optional isArchived hides the item from normal stages (soft-archive). nextCardNumber advances with each create. features.useCardArchive controls whether remove soft-archives or permanently deletes.",
+    "cardRecordFields": {
+      "id": "Stable numeric card id, zero-padded to at least 5 digits (00001), assigned from nextCardNumber.",
+      "title": "Short card title shown on the board (max 80 characters).",
+      "kind": "card (work item with summary/spec) or bucket (container that holds cards).",
+      "parent": "Exactly one parent: { type: stage, id } or { type: bucket, id }. Buckets parent only to stages. Cards in a bucket do not store a stage.",
+      "index": "Sort order among siblings that share the same parent. Lower numbers appear earlier.",
+      "summary": "Optional summary (Markdown supported). The board card face shows a truncated rendered preview (summaryDisplayLength). Unused on buckets.",
+      "tags": "Optional list of tag ids from tags[].id shown as chips on the card.",
+      "backingDoc": "Canonical versioned Markdown backing document, usually docs/dodalu/cards/\u003Ccard-id\u003E.md. Unused on buckets.",
+      "isArchived": "When true, the card is soft-archived: hidden from normal stages and shown only in Archived.",
+      "archivedAtUtc": "UTC timestamp set when the card was soft-archived; cleared on restore. Archived sorts newest first.",
+      "attachments": "Optional list of project-relative file/folder paths. In-project drops are links; outside-project drops/pastes are copied under docs/dodalu/cards/\u003Ccard-id\u003E/. Each entry has path, optional source (paste|drop|browse|link), optional addedUtc, and optional showOnFace (images only; at most one per card). Unused on buckets."
+    }
+  },
+  "schemaVersion": 7,
+  "projectId": "dodalu",
+  "displayName": "Dodalu",
+  "createdUtc": "2026-06-22T20:21:22.5483018+00:00",
+  "specDocumentsDirectory": "docs/dodalu/cards",
+  "useCardArchive": true,
+  "useEffort": false,
+  "allowMcpEffortWrites": false,
+  "effortSuffix": "",
+  "stages": [
+    {
+      "id": "to-do",
+      "title": "Product Backlog",
+      "index": 10
+    },
+    {
+      "id": "new-column",
+      "title": "Release Backlog",
+      "index": 20
+    },
+    {
+      "id": "doing",
+      "title": "Doing",
+      "index": 30
+    },
+    {
+      "id": "new-stage",
+      "title": "Testing",
+      "index": 40
+    }
+  ],
+  "tags": [
+    {
+      "id": "website",
+      "title": "Website"
+    },
+    {
+      "id": "bug",
+      "title": "bug"
+    },
+    {
+      "id": "linux",
+      "title": "Linux"
+    },
+    {
+      "id": "release",
+      "title": "Release"
+    },
+    {
+      "id": "test",
+      "title": "test"
+    },
+    {
+      "id": "windows",
+      "title": "Windows"
+    },
+    {
+      "id": "macos",
+      "title": "macOS"
+    },
+    {
+      "id": "ux",
+      "title": "ux"
+    }
+  ],
+  "cards": [
+    {
+      "id": "00010",
+      "title": "Manual MCP E2E checklist",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 20,
+      "summary": "Formal smoke: register clients, tool calls from each host, document results.",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00013",
+      "title": "Broader MCP host adapters",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 50,
+      "summary": "PATH indirection, VS Code Insiders path, additional hosts as needed.",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00022",
+      "title": "Progress Tracking and Effort Metrics",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 10,
+      "summary": "Effort tracking: dodalu.work.json work log, remaining bubbles, add-work on bubble click, MCP writes gated off by default. Budgeting \u2192 #00076; burndown \u2192 #00072; new-board wizard \u2192 #00073.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/progress-tracking-and-effort-metrics.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-23T21:54:54.3892627+00:00"
+    },
+    {
+      "id": "00024",
+      "title": "Dodalu.com website",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 10,
+      "tags": [
+        "release"
+      ],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-03T12:55:28.3486267+00:00"
+    },
+    {
+      "id": "00033",
+      "title": "Card Attachments",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 30,
+      "summary": "In-project paths link (no copy); outside/paste copy into card folder. Folders OK. Cap 4 image thumbs (overflow listed as files). Delete-file prompt only for Dodalu-managed copies. Paste into title/summary attaches.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00033.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-26T16:29:38.9558655+00:00"
+    },
+    {
+      "id": "00039",
+      "title": "Auto-summarize spec",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 60,
+      "summary": "with local LLM model!?",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00043",
+      "title": "Board templates (save \u002B AppData library)",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00088"
+      },
+      "index": 20,
+      "summary": "Phase 1 done: Save as template (structure \u00B1 starter cards without specs/attachments, look). AppData templates/\u003Cid\u003E/ with template.json \u002B dodalu.json \u002B dodalu.ui.json \u002B wallpaper. Built-in Classic kanban seeded.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/board-templates.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-03T12:55:28.3486267+00:00"
+    },
+    {
+      "id": "00049",
+      "title": "Welcome walkthrough polish",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00088"
+      },
+      "index": 10,
+      "summary": "Demo card: tighten first-run Boards page copy and empty-state hints.",
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-03T12:55:28.3486267+00:00"
+    },
+    {
+      "id": "00072",
+      "title": "Effort burndown chart",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00107"
+      },
+      "index": 10,
+      "summary": "Follow-up to #00022. Click/history opens a line chart: remaining vs cumulative spent over time. Deferred from the first effort slice.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/effort-burndown-chart.md",
+      "isArchived": false
+    },
+    {
+      "id": "00073",
+      "title": "Interactive new board wizard",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00088"
+      },
+      "index": 30,
+      "summary": "Phase 2 done: Wizard destination \u2192 name \u2192 structure \u2192 look (recommended) \u2192 settings. Quick Board / Project Folder entry. Starter cards titles/summaries/tags only.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/new-board-wizard.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-03T12:55:28.3486267+00:00"
+    },
+    {
+      "id": "00074",
+      "title": "Effort Followup",
+      "kind": "bucket",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 20,
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-24T00:51:19.6353698+00:00"
+    },
+    {
+      "id": "00075",
+      "title": "New card",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 20,
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-21T01:27:29.6407601+00:00"
+    },
+    {
+      "id": "00076",
+      "title": "Effort budgeting mode",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00107"
+      },
+      "index": 30,
+      "summary": "Sub-mode of #00022: Effort Budget (editable after work), projected effort, status (off/on/over/runaway), color-coded bubbles \u002B stage/bucket aggregates. Runaway factor in settings.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/effort-budgeting-mode.md",
+      "isArchived": false
+    },
+    {
+      "id": "00077",
+      "title": "New card",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 70,
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-24T00:50:57.0811916+00:00"
+    },
+    {
+      "id": "00078",
+      "title": "TEST: sample backlog card",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 80,
+      "summary": "Throwaway test card. Safe to delete.",
+      "tags": [
+        "test"
+      ],
+      "backingDoc": "docs/dodalu/cards/00078.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-24T00:51:00.2885456+00:00"
+    },
+    {
+      "id": "00079",
+      "title": "TEST: tagged sample",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 90,
+      "summary": "Throwaway test card with a test tag. Safe to delete.",
+      "tags": [
+        "test"
+      ],
+      "backingDoc": "docs/dodalu/cards/00079.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-24T00:51:03.0316668+00:00"
+    },
+    {
+      "id": "00080",
+      "title": "TEST: keyboard / drag sample",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 100,
+      "summary": "Throwaway test card for layout and drag experiments. Safe to delete.",
+      "tags": [
+        "test"
+      ],
+      "backingDoc": "docs/dodalu/cards/00080.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-24T00:51:06.9631537+00:00"
+    },
+    {
+      "id": "00081",
+      "title": "Marketing demo videos",
+      "kind": "bucket",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 100,
+      "tags": [
+        "release"
+      ],
+      "isArchived": false
+    },
+    {
+      "id": "00082",
+      "title": "Open a Folder, Get a Board",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00081"
+      },
+      "index": 10,
+      "summary": "~25s silent (or soft music) hero loop: welcome \u2192 open a folder \u2192 board appears with cards already on it. Proves \u201Copen a folder, get a board\u201D with zero signup. Homepage embed \u002B social cutdown.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00082.md",
+      "isArchived": false
+    },
+    {
+      "id": "00083",
+      "title": "Cards That Hold Real Notes",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00081"
+      },
+      "index": 20,
+      "summary": "~35s: select a card \u2192 Markdown opens beside the board \u2192 skim preview \u2192 toggle edit \u2192 type a short checklist line \u2192 save. Shows cards hold real notes, not just titles.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00083.md",
+      "isArchived": false
+    },
+    {
+      "id": "00084",
+      "title": "Make the Board Yours",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00081"
+      },
+      "index": 30,
+      "summary": "~40s board-edit tour: rename/add a stage, tweak column color, set wallpaper, add a tag and apply it. Sells personalization \u2014 \u201Cshape the board to the work.\u201D",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00084.md",
+      "isArchived": false
+    },
+    {
+      "id": "00085",
+      "title": "Organize Work with Buckets",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00081"
+      },
+      "index": 40,
+      "summary": "~30s: select related cards \u2192 Put in Bucket \u2192 open/collapse bucket \u2192 drag a card out or between stages. Shows organization beyond flat columns.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00085.md",
+      "isArchived": false
+    },
+    {
+      "id": "00086",
+      "title": "Give Your Agent a Board",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00081"
+      },
+      "index": 50,
+      "summary": "~45\u201360s: Agents flyout \u2192 register Cursor \u2192 cut to Cursor asking to add a card \u2192 card appears on the Dodalu board \u2192 agent moves it to Doing. Optional MCP as a power feature, not the whole product.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00086.md",
+      "isArchived": false
+    },
+    {
+      "id": "00087",
+      "title": "Plan a Trip on a Local Board",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00081"
+      },
+      "index": 60,
+      "summary": "~40s non-dev story: open a \u201CTrip to Lisbon\u201D (or similar) folder board with custom stages (Research / Book / Pack / Go), create a packing card, open its Markdown checklist. Widens audience beyond coding.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00087.md",
+      "isArchived": false
+    },
+    {
+      "id": "00088",
+      "title": "New Board Wizard",
+      "kind": "bucket",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 60,
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-03T12:55:28.3486267+00:00"
+    },
+    {
+      "id": "00089",
+      "title": "Include Docs on text filter should be \u0022Include Specs\u0022",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 30,
+      "tags": [
+        "bug"
+      ],
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-26T20:29:24.8620831+00:00"
+    },
+    {
+      "id": "00091",
+      "title": "MCP card attachments",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 10,
+      "summary": "Expose attachments on card payloads; MCP can add/remove links only (no file move/delete). Reject paths that don\u0027t exist. Missing files show an error glyph in the UI; removing a missing link needs no delete-file prompt.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00091.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-26T22:52:59.7848691+00:00"
+    },
+    {
+      "id": "00092",
+      "title": "Large attachment lists UI",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 40,
+      "summary": "When a card has more attachments than the thumbnail cap (~5), offer a better UX: open card folder, table/scroll view, or degrade from thumbs to a scrollable table. Cap \u002B overflow text is enough for now.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00092.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-26T16:29:36.3401691+00:00"
+    },
+    {
+      "id": "00093",
+      "title": "Paste into Spec as attachment \u002B image",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 30,
+      "summary": "Spec edit paste: image/file \u2192 Markdown at caret \u002B attachment manifest. Preview resolves local relative image paths (no base64). Copy/link policy matches #00033; reuse copy confirm. Mermaid \u2192 #00095.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00093.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-26T22:25:48.6521688+00:00"
+    },
+    {
+      "id": "00094",
+      "title": "Attachment count chip \u002B face image",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 20,
+      "summary": "Attachment count chip under summary (Show attachment count setting). Eye toggle on image thumbs pins one face image (showOnFace) between title and summary.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00094.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-26T16:29:40.5194071+00:00"
+    },
+    {
+      "id": "00095",
+      "title": "Mermaid diagrams in Spec preview",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 40,
+      "summary": "Render Mermaid diagrams in the Spec Markdown preview (Markdig / viewer pipeline). Not supported today.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00095.md",
+      "isArchived": false
+    },
+    {
+      "id": "00096",
+      "title": "Effort Followup",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 10,
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-26T23:21:22.7302005+00:00"
+    },
+    {
+      "id": "00098",
+      "title": "Attachment Test Card",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 20,
+      "summary": "This is some shit right here",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00098.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-26T22:53:13.6086343+00:00"
+    },
+    {
+      "id": "00099",
+      "title": "New card",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 70,
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00099.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-25T20:07:14.0874002+00:00"
+    },
+    {
+      "id": "00100",
+      "title": "New card",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 20,
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-08-29T16:25:50.6450807+00:00"
+    },
+    {
+      "id": "00101",
+      "title": "Centered Stage Titles",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 30,
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-03T12:55:28.3486267+00:00"
+    },
+    {
+      "id": "00102",
+      "title": "Board title in window title",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 20,
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-03T12:55:28.3486267+00:00"
+    },
+    {
+      "id": "00103",
+      "title": "better multi-window spawn support",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 40,
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-03T12:55:28.3486267+00:00"
+    },
+    {
+      "id": "00104",
+      "title": "Effort metrics in status bar",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00107"
+      },
+      "index": 20,
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00105",
+      "title": "Automation",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 70,
+      "summary": "maybe via MCP?\nMutate board structure over time? At least rename show/hide stages?",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00106",
+      "title": "Winter Photo Cred",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 50,
+      "summary": "Winter is Photo by \u003Ca href=\u0022https://unsplash.com/@juho_aleksi_luomala?utm_source=unsplash\u0026utm_medium=referral\u0026utm_content=creditCopyText\u0022\u003EJuho Luomala\u003C/a\u003E on \u003Ca href=\u0022https://unsplash.com/photos/a-river-running-through-a-snow-covered-forest-yvExPDdAvfc?utm_source=unsplash\u0026utm_medium=referral\u0026utm_content=creditCopyText\u0022\u003EUnsplash\u003C/a\u003E",
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-03T12:55:28.3486267+00:00"
+    },
+    {
+      "id": "00107",
+      "title": "Effort Ideas",
+      "kind": "bucket",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 30,
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00108",
+      "title": "Copy cards to board",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 10,
+      "summary": "Cut/Copy/Paste \u002B Copy to\u2026 implemented. Same-board cut=move; copy deep Spec \u002B shallow attachments; cross-board deep Spec\u002Battachments. Follow-ups: #00109 pointer paste, #00110 cut file cleanup, #00111 MIME smoke, #00112 cross-board undo.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00108.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-06T00:47:48.4149767+00:00"
+    },
+    {
+      "id": "00109",
+      "title": "Paste target: menu click, then pointer",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 10,
+      "summary": "Done: context-menu Paste uses the right-clicked stage/card/bucket; keyboard paste uses open bucket \u2192 selection \u2192 pointer hit \u2192 first stage.",
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-06T19:23:32.7100064+00:00"
+    },
+    {
+      "id": "00110",
+      "title": "Card-owned attachment files",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 10,
+      "summary": "Done: card-folder files copy/delete with the card; out-of-folder links stay shallow until cross-board; Spec deleted on permanent delete; MB copy-confirm setting removed from UI.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00110.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-06T23:45:59.376205+00:00"
+    },
+    {
+      "id": "00111",
+      "title": "Test: card clipboard across OSes",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 110,
+      "summary": "Manual smoke: copy/paste between Dodalu instances on Linux, macOS, and Windows; confirm DODALU_CARD_CLIPBOARD_V1 text (and custom format where available) survives OS clipboard managers.",
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00112",
+      "title": "Undo across boards for cut/paste",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 10,
+      "summary": "One Undo should undo a cross-board cut/paste on both boards (paste \u002B restore sources), not only the active board.",
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-06T19:17:56.2961466+00:00"
+    },
+    {
+      "id": "00113",
+      "title": "Cross-instance card drag-drop",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 20,
+      "summary": "OS text DnD kept where Drop arrives; on Linux Avalonia\u2190Avalonia XDND often never Drop\u2014fallback session uses release screen point \u002B hover cue.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00113.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-06T00:47:48.4149767+00:00"
+    },
+    {
+      "id": "00114",
+      "title": "2026.0.0 RC readiness pass",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 10,
+      "summary": "Shipped as 2026.0.0-beta.14. Hygiene done; archive after tag.",
+      "tags": [
+        "release"
+      ],
+      "backingDoc": "docs/dodalu/cards/00114.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-07T00:07:02.5253477+00:00"
+    },
+    {
+      "id": "00120",
+      "title": "Tags tab in board settings \u002B color picker fix",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 10,
+      "summary": "Shipped in 2026.0.0-beta.15: Tags tab, color picker, catalog reorder.",
+      "tags": [
+        "bug"
+      ],
+      "backingDoc": "docs/dodalu/cards/00120.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-07T22:03:29.3034643+00:00"
+    },
+    {
+      "id": "00121",
+      "title": "Ctrl\u002B\u2191/\u2193 reorder cards",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 20,
+      "summary": "Shipped in 2026.0.0-beta.15: Ctrl\u002B\u2191/\u2193 card sibling reorder.",
+      "tags": [
+        "bug"
+      ],
+      "backingDoc": "docs/dodalu/cards/00121.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-07T22:03:29.3034643+00:00"
+    },
+    {
+      "id": "00122",
+      "title": "Built-in themes \u002B template library panel",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 40,
+      "summary": "Shipped in 2026.0.0-beta.15: built-ins, Boards Settings dock, help.",
+      "tags": [
+        "bug"
+      ],
+      "backingDoc": "docs/dodalu/cards/00122.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-07T22:03:29.3034643+00:00"
+    },
+    {
+      "id": "00123",
+      "title": "Installer",
+      "kind": "bucket",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 70,
+      "tags": [
+        "release"
+      ],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-26T22:20:14.4240814+00:00"
+    },
+    {
+      "id": "00124",
+      "title": "Self-update capability gate",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": 10,
+      "summary": "Apply gate is install-flavor (Velopack only). MSI sidecar blocks apply, not feed checks. Phone-home lock and hide-update-UI live on #00126.",
+      "tags": [
+        "release"
+      ],
+      "backingDoc": "docs/dodalu/cards/00124.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-27T20:47:55.109122+00:00"
+    },
+    {
+      "id": "00125",
+      "title": "Update settings dropdown UI",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": 20,
+      "summary": "When-an-update-is-available dropdown. Apply options hidden when #00124 is off. MSI can Save installer. Entire update chrome hidden when IT locks phone-home (#00126).",
+      "tags": [
+        "release"
+      ],
+      "backingDoc": "docs/dodalu/cards/00125.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-27T20:47:55.109122+00:00"
+    },
+    {
+      "id": "00126",
+      "title": "Windows MSI for IT-managed PCs",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": 30,
+      "summary": "WiX dual-purpose MSI. Checks the feed and can save a newer MSI unless IT sets DISABLEUPDATES (sidecar/registry/GPO). Never runs msiexec. Locked installs hide all update UI.",
+      "tags": [
+        "release",
+        "windows"
+      ],
+      "backingDoc": "docs/dodalu/cards/00126.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-27T20:47:55.109122+00:00"
+    },
+    {
+      "id": "00127",
+      "title": "Publish to the Snap Store",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": 0,
+      "summary": "Revision 1 (2026.0.0-19) is on latest/edge: https://snapcraft.io/dodalu. grade: devel cannot go to stable, which is what App Center searches. After an edge smoke, set grade: stable, repack, and release to stable. Listing polish is #00129.",
+      "tags": [
+        "release",
+        "linux"
+      ],
+      "backingDoc": "docs/dodalu/cards/00127.md",
+      "isArchived": false
+    },
+    {
+      "id": "00128",
+      "title": "Publish to Flathub (Flatpak)",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00152"
+      },
+      "index": 10,
+      "summary": "Flathub (Flatpak) \u2014 the other Linux store (not \u201CFlex\u201D). Free GitHub PR to flathub/flathub; app id e.g. com.prossco.Dodalu. No yearly fee; Flathub signs the build. Sandbox vs host folders is the hard product call. Separate from Snap. rpm/COPR still out of band.",
+      "tags": [
+        "release",
+        "linux"
+      ],
+      "backingDoc": "docs/dodalu/cards/00128.md",
+      "isArchived": false
+    },
+    {
+      "id": "00129",
+      "title": "Ubuntu App Center listing",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 20,
+      "summary": "Ubuntu\u2019s default GUI store (App Center / Ubuntu Software) lists third-party desktop apps from the Snap Store, not from a random .deb. After #00127 is in the store: screenshots, description, publisher, confirm search on stock Ubuntu. Local .deb stays generic in App Center \u2014 that is not this card.",
+      "tags": [
+        "release",
+        "linux"
+      ],
+      "backingDoc": "docs/dodalu/cards/00129.md",
+      "isArchived": false
+    },
+    {
+      "id": "00130",
+      "title": "Notarized macOS installer (Apple $99)",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00152"
+      },
+      "index": 20,
+      "summary": "Notarized Mac installer so double-click works and Velopack can self-update. Apple Developer Program ~$99/year (Pross Co). Pack/sign/notary on GitHub macos-latest without owning a Mac; a Mac is still needed to smoke. Unsigned zip stays until this ships; its UX is #00124, not this card.",
+      "tags": [
+        "release",
+        "macos"
+      ],
+      "backingDoc": "docs/dodalu/cards/00130.md",
+      "isArchived": false
+    },
+    {
+      "id": "00131",
+      "title": "New card",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 80,
+      "summary": "This is some summary text",
+      "tags": [
+        "test"
+      ],
+      "backingDoc": "docs/dodalu/cards/00131.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-24T16:31:48.0537831+00:00",
+      "attachments": [
+        {
+          "path": "art/happy_robot.png",
+          "source": "link",
+          "addedUtc": "2026-09-13T13:38:02.2384898+00:00",
+          "showOnFace": true
+        }
+      ]
+    },
+    {
+      "id": "00132",
+      "title": "Show/Hide Board project path",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 10,
+      "summary": "Look setting: show or hide the project folder path under the board title. Folder boards only.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00132.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-17T14:00:37.739302+00:00"
+    },
+    {
+      "id": "00133",
+      "title": "Radical Customization",
+      "kind": "bucket",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 80,
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00134",
+      "title": "Show/Hide Undo/Redo buttons",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 20,
+      "summary": "Look setting: hide header Undo/Redo. Keyboard undo/redo still works.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00134.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-17T14:00:50.0398359+00:00"
+    },
+    {
+      "id": "00135",
+      "title": "show/hide seach bar",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 30,
+      "summary": "Look setting: hide search; always include specs; never include specs; or show the Include specs toggle.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00135.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-19T00:30:23.8423765+00:00"
+    },
+    {
+      "id": "00136",
+      "title": "Show/Hide Archive",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 40,
+      "summary": "Look setting: hide archive chrome, trash icon top-right of the board, or the archive column. Meaning of Remove stays on Archive removed cards.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00136.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-19T00:30:23.8423765+00:00"
+    },
+    {
+      "id": "00137",
+      "title": "Card Layout",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 30,
+      "summary": "Shipped scope: board Settings \u2192 Cover Image Position (Over Title / Under Title / Under Summary). Full reorderable face slots deferred. Spec: docs/dodalu/cards/00137.md.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00137.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-24T16:53:43.6442419+00:00"
+    },
+    {
+      "id": "00138",
+      "title": "Card aging",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00133"
+      },
+      "index": 60,
+      "summary": "Spec: stain/overlay by idle time (recommended lastActivityUtc). Distinct from cover images; aging texture is an overlay. Open questions on clock events and Done-stage aging.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00138.md",
+      "isArchived": false
+    },
+    {
+      "id": "00139",
+      "title": "Card background color",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00133"
+      },
+      "index": 70,
+      "summary": "Spec: per-card color (content) over opt-in tag fill over board default; images later with a scrim. Aging is a modifier. Open questions on multi-tag and storage.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00139.md",
+      "isArchived": false
+    },
+    {
+      "id": "00140",
+      "title": "Telemetry",
+      "kind": "bucket",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 90,
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00141",
+      "title": "Crash reporting with Sentry",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00140"
+      },
+      "index": 10,
+      "summary": "Sentry for managed crashes and platform/channel tags. App-only ITelemetry; never send board content. Free Developer plan is enough for crash-only; Team is $26/mo if we outgrow 5k errors. Do not send app_started as Sentry errors.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00141.md",
+      "isArchived": false
+    },
+    {
+      "id": "00142",
+      "title": "Usage tracking with Aptabase",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00140"
+      },
+      "index": 20,
+      "summary": "Aptabase for sparse named usage events (app_started, board_opened, feature names). No crash reporting. Free to 20k events/mo; $10/mo at 200k. Nothing automatic; never send paths or card content.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00142.md",
+      "isArchived": false
+    },
+    {
+      "id": "00143",
+      "title": "Hide tag chips by type",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 10,
+      "summary": "Per-tag toggle on the Tags settings column hides that tag\u2019s chip on card faces without filtering cards. Look-layer; filters/menus keep the tag.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00143.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-20T03:13:53.3651343+00:00"
+    },
+    {
+      "id": "00144",
+      "title": "Expanded selected card (read-only)",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 10,
+      "summary": "Click selects a card; a sole selection expands to full summary \u002B clickable attachments. Edit moves to an icon left of Open Spec (tooltip rename). Multi-select stays compact.\n\nBugfix: live summary autosave closed the edit popup (~280ms) because PlacementTarget was the edit pencil destroyed by PatchLiveCardFace.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00144.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-24T16:53:43.6442419+00:00"
+    },
+    {
+      "id": "00145",
+      "title": "Bucket click opens; edit via pencil",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 20,
+      "summary": "Clicking a closed bucket opens it. Edit via pencil or Edit Bucket menu. Open/Close Bucket on the card menu (including the open-bucket stage card). Open pane has Add Card, Paste, Edit/Close, Move All Bucket Cards, Archive All Bucket Cards.",
+      "tags": [
+        "ux"
+      ],
+      "backingDoc": "docs/dodalu/cards/00145.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-24T16:53:43.6442419+00:00"
+    },
+    {
+      "id": "00146",
+      "title": "New card",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 30,
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-24T16:53:51.9387535+00:00"
+    },
+    {
+      "id": "00147",
+      "title": "Fix Download Section",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 20,
+      "summary": "- [ ] Mac is just unsupported. Take down all the \u0022hey try this for me\u0022 crap.\n- [ ] Put screenshots of the Windows Dialogs people may encounter as we get reputation",
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-26T22:18:29.2351455+00:00"
+    },
+    {
+      "id": "00148",
+      "title": "Add [ ] support to summary markdown",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "doing"
+      },
+      "index": 10,
+      "summary": "GFM checkboxes in card summaries: \u0060- [ ]\u0060 / \u0060- [x]\u0060 render as \u2610 / \u2611. Without this, Markdig treated \u0060[ ]\u0060 as an empty link so the brackets vanished.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/00148.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-26T22:18:29.2351455+00:00"
+    },
+    {
+      "id": "00149",
+      "title": "Windows MSI for IT-managed PCs",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 30,
+      "summary": "IT-controlled Windows install for a paranoid day-job environment: machine-wide MSI, no Velopack self-update (#00124). Not a Velopack flag. Decide WiX vs MSIX vs paid tools, per-machine vs per-user, signing, MCP paths, upgrades. Spec lists open decisions.",
+      "tags": [
+        "release",
+        "windows"
+      ],
+      "backingDoc": "docs/dodalu/cards/00149.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-26T23:07:45.1779925+00:00"
+    },
+    {
+      "id": "00150",
+      "title": "Windows MSI for IT-managed PCs",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 20,
+      "summary": "IT-controlled Windows install for a paranoid day-job environment: machine-wide MSI, no Velopack self-update (#00124). Not a Velopack flag. Decide WiX vs MSIX vs paid tools, per-machine vs per-user, signing, MCP paths, upgrades. Spec lists open decisions.",
+      "tags": [
+        "release",
+        "windows"
+      ],
+      "backingDoc": "docs/dodalu/cards/00150.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-26T23:07:49.6285674+00:00"
+    },
+    {
+      "id": "00151",
+      "title": "Windows MSI for IT-managed PCs",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 10,
+      "summary": "IT-controlled Windows install for a paranoid day-job environment: machine-wide MSI, no Velopack self-update (#00124). Not a Velopack flag. Decide WiX vs MSIX vs paid tools, per-machine vs per-user, signing, MCP paths, upgrades. Spec lists open decisions.",
+      "tags": [
+        "release",
+        "windows"
+      ],
+      "backingDoc": "docs/dodalu/cards/00151.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-26T23:08:01.9906382+00:00"
+    },
+    {
+      "id": "00152",
+      "title": "Installer",
+      "kind": "bucket",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 120,
+      "tags": [],
+      "isArchived": false
+    },
+    {
+      "id": "00153",
+      "title": "Select All",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": 70,
+      "summary": "I should be able to right click a stage and have a select all cards option. I should be able to click a stage to focus it and use key combo ctrl-a to select all or ctrl-shift-a to add all the cards in the stage to the selection",
+      "tags": [
+        "ux"
+      ],
+      "backingDoc": "docs/dodalu/cards/00153.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-27T20:47:55.109122+00:00"
+    },
+    {
+      "id": "00154",
+      "title": "Select new card",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": 60,
+      "summary": "When I add a new card to a stage, the new card should be selected so I can see it in it\u0027s expanded form",
+      "tags": [
+        "ux"
+      ],
+      "backingDoc": "docs/dodalu/cards/00154.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-27T20:47:55.109122+00:00"
+    },
+    {
+      "id": "00155",
+      "title": "Unadvertised alpha channel",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": 40,
+      "summary": "Push main or v2026.0.0-N.M packs win/linux/osx-alpha to /feed/ without homepage buttons. macOS lives here. Promote and number-only trains are #00156.",
+      "tags": [
+        "release"
+      ],
+      "backingDoc": "docs/dodalu/cards/00155.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-27T20:47:55.109122+00:00"
+    },
+    {
+      "id": "00156",
+      "title": "Number-only versions and feed promote",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": 50,
+      "summary": "Number-only trains (19.0 alpha \u2192 19 beta \u2192 2026.0.0). GitHub Releases on Dodalu-Releases count Setup/MSI/Linux/Mac downloads per version. Velopack stays on /feed/.",
+      "tags": [
+        "release"
+      ],
+      "backingDoc": "docs/dodalu/cards/00156.md",
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-27T20:47:55.109122+00:00"
+    },
+    {
+      "id": "00157",
+      "title": "New card",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 120,
+      "summary": "Lets see if the new card is actually selected and will keep up with all this. Lets see if the new card is actually selected and will keep up with all this. Lets see if the new card is actually selected and will keep up with all this. Lets see if the new card is actually selected and will keep up with all this. Lets see if the new card is actually selected and will keep up with all this. Lets see if the new card is actually selected and will keep up with all this.",
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-09-27T20:10:35.9576501+00:00"
+    },
+    {
+      "id": "00158",
+      "title": "CRDT \u002B optional WebRTC for multi-user boards",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "to-do"
+      },
+      "index": 10,
+      "summary": "Move board data to a CRDT so concurrent edits merge safely while still syncing through Dropbox/Syncthing. Add optional WebRTC (free STUN \u002B tiny signaling server) for real-time when peers are online; file sync remains the durable backstop.",
+      "tags": [],
+      "backingDoc": "docs/dodalu/cards/crdt-optional-webrtc-for-multi-user-boards.md",
+      "isArchived": false
+    },
+    {
+      "id": "00159",
+      "title": "New card",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 20,
+      "tags": [],
+      "isArchived": true,
+      "archivedAtUtc": "2026-10-31T17:46:17.5255213+00:00"
+    },
+    {
+      "id": "00160",
+      "title": "Apache open source",
+      "kind": "bucket",
+      "parent": {
+        "type": "stage",
+        "id": "new-column"
+      },
+      "index": 10,
+      "tags": [
+        "release"
+      ],
+      "isArchived": false
+    },
+    {
+      "id": "00161",
+      "title": "License Dodalu under Apache 2.0",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": -10,
+      "summary": "Dodalu\u0027s own code is Apache 2.0 with the Commons Clause, matching RWML. LICENSE.md, NOTICE (MetalChain and MetalCommand keep their own Commons Clause), README, MSI License.rtf, and the .deb LicenseRef are updated. Snap license stays unset because the clause is not SPDX. dodalu.com/license.html still has the old text until the site moves.",
+      "tags": [
+        "release"
+      ],
+      "isArchived": false
+    },
+    {
+      "id": "00162",
+      "title": "Remove the old purchase prompts",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": 10,
+      "summary": "Startup prompts, the corner mark, the About line, the status-bar link, settings fields, and the Windows launcher flags are gone. Update checks stay.",
+      "tags": [
+        "release"
+      ],
+      "isArchived": false
+    },
+    {
+      "id": "00163",
+      "title": "Delete the commerce project and key tool",
+      "kind": "card",
+      "parent": {
+        "type": "stage",
+        "id": "new-stage"
+      },
+      "index": 20,
+      "summary": "The commerce providers, dependency injection, uninstall hook, codec, tests, and the key tool project are deleted from the tree and the solution. A private key remains in git history until the public history is squashed (#00164).",
+      "tags": [
+        "release"
+      ],
+      "isArchived": false
+    },
+    {
+      "id": "00164",
+      "title": "Audit secrets before the repo goes public",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00160"
+      },
+      "index": 40,
+      "summary": "Decision: do not rewrite this private history. Publish a squashed public history. The private key is not in the working tree. It remains in history at 11b6c05. No pem/pfx files and no ghp_, github_pat_, sk_live_, or AWS AKIA blobs. Azure signing and deploy credentials are Actions secrets. Not published yet.",
+      "tags": [
+        "release"
+      ],
+      "isArchived": false
+    },
+    {
+      "id": "00165",
+      "title": "Ship the site and installers from this repo",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00160"
+      },
+      "index": 50,
+      "summary": "Updater default is https://github.com/RossWright/Dodalu. Alpha and beta channels are GitHub prereleases; stable is not. A custom updateFeedUrl still uses a local folder or a directory feed. Pack jobs upload to GitHub Releases on this repo and no longer check out Dodalu-Releases. The marketing site is in site/. Download buttons point at this repo\u0027s Releases page. Do not enable Pages for site/ or point dodalu.com here until Dodalu-Releases stops serving that domain. The public squash (#00164) is not done. App tests passed.",
+      "tags": [
+        "release"
+      ],
+      "isArchived": false
+    },
+    {
+      "id": "00166",
+      "title": "Retire the Dodalu-Releases repo",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00160"
+      },
+      "index": 60,
+      "summary": "After dodalu.com and update checks work from RossWright/Dodalu, archive https://github.com/RossWright/Dodalu-Releases. It is the only extra product repo: public marketing site, Velopack feed, and GitHub Release download counts. Remove Actions secrets DODALU_RELEASES_DEPLOY_KEY and DODALU_RELEASES_TOKEN. Leave a short pointer on the archived repo to RossWright/Dodalu. Drop the old checkout hostname when the site cutover is done. Do not delete the repo until the new site and an update check both work.",
+      "tags": [
+        "release"
+      ],
+      "isArchived": false
+    },
+    {
+      "id": "00167",
+      "title": "Rewrite install and CI docs for a public repo",
+      "kind": "card",
+      "parent": {
+        "type": "bucket",
+        "id": "00160"
+      },
+      "index": 70,
+      "summary": "Rewrite docs/CICD.md, docs/Installer.md, docs/CurrentState.md, docs/IT.md, and docs/backlog.md so they stop describing a private source repo and Dodalu-Releases as the live publish path. Snap store work (#00127, #00129) and Windows signing stay on their own cards.",
+      "tags": [
+        "release"
+      ],
+      "isArchived": false
+    }
+  ],
+  "nextCardNumber": 168
+}

@@ -1,0 +1,197 @@
+name: Release alpha
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*-alpha*"
+      - "v*.*.*-*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Pack version without leading v (e.g. 2026.0.0-19.0). Empty = next alpha from tags."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  resolve-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      lane: ${{ steps.ver.outputs.lane }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - id: ver
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          chmod +x tools/dodalu-version.sh
+          LANE="skip"
+          VERSION=""
+
+          if [[ "$EVENT" == "push" && "$REF_NAME" == "main" ]]; then
+            if [[ "$COMMIT_MESSAGE" == *"[skip alpha]"* ]]; then
+              echo "Skipping auto-alpha ([skip alpha])."
+              echo "lane=skip" >> "$GITHUB_OUTPUT"
+              echo "version=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            VERSION="$(git tag -l 'v*' | ./tools/dodalu-version.sh next-alpha --stdin)"
+            LANE="alpha"
+            if ! git rev-parse "v${VERSION}" >/dev/null 2>&1; then
+              git tag "v${VERSION}"
+              git push origin "v${VERSION}"
+            fi
+          elif [[ "$EVENT" == "workflow_dispatch" && -n "${INPUT_VERSION}" ]]; then
+            VERSION="${INPUT_VERSION#v}"
+            LANE="$(./tools/dodalu-version.sh lane "$VERSION")"
+          elif [[ "$EVENT" == "workflow_dispatch" ]]; then
+            VERSION="$(git tag -l 'v*' | ./tools/dodalu-version.sh next-alpha --stdin)"
+            LANE="alpha"
+          else
+            VERSION="${REF_NAME#v}"
+            LANE="$(./tools/dodalu-version.sh lane "$VERSION")"
+          fi
+
+          if [[ ! "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,3}(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid version: $VERSION" >&2
+            exit 1
+          fi
+          if [[ "$LANE" != "alpha" ]]; then
+            echo "Not an alpha version ($VERSION / $LANE); skip pack."
+            echo "lane=skip" >> "$GITHUB_OUTPUT"
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "lane=alpha" >> "$GITHUB_OUTPUT"
+          echo "Packaging version $VERSION"
+
+  # Unadvertised dogfood. Do not update homepage download buttons.
+  # Each OS pack job uploads its channel to GitHub Releases on this repo.
+  # Do not upload full installers to Actions artifacts — that quota is tiny and
+  # shared across the account; the public feed is the durable store.
+
+  pack-windows:
+    needs: resolve-version
+    if: needs.resolve-version.outputs.lane == 'alpha'
+    runs-on: windows-latest
+    # OIDC federated credential must target this environment (not only branch main).
+    environment: release
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          # net10 for the app; net8 runtime required by Velopack's Artifact Signing dlib
+          dotnet-version: |
+            10.0.x
+            8.0.x
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install vpk
+        shell: pwsh
+        run: dotnet tool update -g vpk
+
+      - name: Pack and sign win-alpha
+        shell: pwsh
+        env:
+          AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ secrets.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+          AZURE_TRUSTED_SIGNING_ACCOUNT: ${{ secrets.AZURE_TRUSTED_SIGNING_ACCOUNT }}
+          AZURE_TRUSTED_SIGNING_PROFILE: ${{ secrets.AZURE_TRUSTED_SIGNING_PROFILE }}
+        run: |
+          $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
+          ./tools/pack-velopack.ps1 -Channel win-alpha -Version "${{ needs.resolve-version.outputs.version }}" -Configuration Release
+
+      - name: Publish win-alpha feed
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          chmod +x tools/ci-publish-channel.sh tools/publish-feed.sh tools/publish-github-release.sh tools/dodalu-version.sh
+          ./tools/ci-publish-channel.sh \
+            --channel win-alpha \
+            --version "${{ needs.resolve-version.outputs.version }}"
+
+  pack-linux:
+    needs: resolve-version
+    if: needs.resolve-version.outputs.lane == 'alpha'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install vpk
+        run: |
+          dotnet tool update -g vpk
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Pack linux-alpha
+        run: |
+          chmod +x tools/publish-dodalu.sh tools/pack-velopack.sh tools/pack-deb.sh tools/publish-feed.sh tools/ci-publish-channel.sh
+          ./tools/pack-velopack.sh linux-alpha --version "${{ needs.resolve-version.outputs.version }}"
+
+      - name: Publish linux-alpha feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./tools/ci-publish-channel.sh \
+            --channel linux-alpha \
+            --version "${{ needs.resolve-version.outputs.version }}"
+
+  # Cross-compile unsigned .app zip on Linux (no Apple signing / macos runner).
+  pack-osx:
+    needs: resolve-version
+    if: needs.resolve-version.outputs.lane == 'alpha'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Pack osx-alpha
+        run: |
+          chmod +x tools/publish-dodalu.sh tools/pack-osx.sh tools/publish-feed.sh tools/ci-publish-channel.sh
+          ./tools/pack-osx.sh osx-arm64 osx-alpha --version "${{ needs.resolve-version.outputs.version }}"
+
+      - name: Publish osx-alpha feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./tools/ci-publish-channel.sh \
+            --channel osx-alpha \
+            --version "${{ needs.resolve-version.outputs.version }}" \

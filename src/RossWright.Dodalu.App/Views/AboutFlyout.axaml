@@ -1,0 +1,160 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="RossWright.Dodalu.App.Views.AboutFlyout">
+  <UserControl.Styles>
+    <Style Selector="ScrollViewer.dodalu-app-settings-scroll">
+      <Setter Property="Padding" Value="0,0,4,0" />
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+    <Style Selector="ScrollViewer.dodalu-app-settings-scroll /template/ ScrollBar">
+      <Setter Property="AllowAutoHide" Value="False" />
+    </Style>
+  </UserControl.Styles>
+  <Border
+      x:Name="RootBorder"
+      Padding="0"
+      BorderThickness="0">
+    <DockPanel>
+      <TextBlock
+          x:Name="TitleText"
+          DockPanel.Dock="Top"
+          Text="Settings"
+          FontSize="18"
+          FontWeight="SemiBold"
+          Margin="16,16,16,8"
+          IsVisible="False" />
+
+      <ScrollViewer
+          x:Name="SettingsScroll"
+          Classes="dodalu-app-settings-scroll"
+          IsVisible="False">
+        <StackPanel Spacing="20" Margin="16,12,12,16">
+          <StackPanel x:Name="SettingsBody" Spacing="12">
+            <TextBlock
+                Text="Theme"
+                FontWeight="SemiBold"
+                Opacity="0.9" />
+            <ComboBox
+                x:Name="ThemeModeBox"
+                HorizontalAlignment="Stretch"
+                MinHeight="36" />
+            <TextBlock
+                Text="Applies to the Boards page and any board that follows the system theme."
+                TextWrapping="Wrap"
+                Opacity="0.75"
+                FontSize="12" />
+          </StackPanel>
+
+          <Border Height="1" Opacity="0.35" Background="#808080" />
+
+          <StackPanel x:Name="UpdatesBody" Spacing="12">
+            <TextBlock
+                Text="Updates"
+                FontWeight="SemiBold"
+                Opacity="0.9" />
+            <TextBlock
+                x:Name="VersionText"
+                TextWrapping="Wrap"
+                Opacity="0.9" />
+            <Button
+                x:Name="WebsiteButton"
+                Content="Learn more at www.dodalu.com"
+                HorizontalAlignment="Left"
+                Padding="0"
+                Background="Transparent"
+                BorderThickness="0"
+                Cursor="Hand"
+                FontSize="13" />
+            <StackPanel x:Name="UpdateCheckChrome" Spacing="12">
+              <TextBlock
+                  x:Name="LastCheckText"
+                  TextWrapping="Wrap"
+                  Opacity="0.75"
+                  FontSize="12" />
+              <TextBlock
+                  x:Name="UpdateStatusText"
+                  TextWrapping="Wrap"
+                  Opacity="0.75"
+                  FontSize="12"
+                  IsVisible="False" />
+              <Button
+                  x:Name="CheckUpdatesButton"
+                  Content="Check for updates"
+                  MinWidth="140"
+                  HorizontalAlignment="Left"
+                  HorizontalContentAlignment="Center" />
+              <TextBlock
+                  Text="When an update is available"
+                  TextWrapping="Wrap"
+                  Opacity="0.9" />
+              <ComboBox
+                  x:Name="WhenUpdateBox"
+                  HorizontalAlignment="Stretch"
+                  MinHeight="36" />
+              <TextBlock
+                  x:Name="WhenUpdateHint"
+                  TextWrapping="Wrap"
+                  Opacity="0.75"
+                  FontSize="12"
+                  IsVisible="False" />
+            </StackPanel>
+          </StackPanel>
+
+          <Border Height="1" Opacity="0.35" Background="#808080" />
+
+          <StackPanel Spacing="12">
+            <TextBlock
+                Text="Custom Themes"
+                FontWeight="SemiBold"
+                Opacity="0.9" />
+            <TextBlock
+                Text="Themes you saved on this computer. Built-ins are always available and cannot be removed here."
+                TextWrapping="Wrap"
+                Opacity="0.75"
+                FontSize="12" />
+            <StackPanel x:Name="CustomThemesHost" Spacing="6" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <Border
+          x:Name="AgentsRoot"
+          Padding="16"
+          IsVisible="False">
+        <StackPanel x:Name="AgentsBody" Spacing="12">
+          <TextBlock
+              Text="AI clients"
+              FontWeight="SemiBold"
+              Opacity="0.9" />
+          <TextBlock
+              Text="Dodalu MCP registration for detected AI clients on this machine. Project guidance is configured per board from the Agents popup."
+              TextWrapping="Wrap"
+              Opacity="0.75"
+              FontSize="12" />
+          <Border
+              x:Name="McpClientsBorder"
+              BorderThickness="1"
+              CornerRadius="8"
+              Padding="0"
+              ClipToBounds="True">
+            <StackPanel x:Name="McpClientsPanel" Spacing="0" />
+          </Border>
+          <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+            <Button
+                x:Name="TestMcpServerButton"
+                Content="Test MCP"
+                MinWidth="100"
+                HorizontalContentAlignment="Center" />
+            <Button
+                x:Name="RefreshMcpStatusButton"
+                Content="Refresh"
+                MinWidth="100"
+                HorizontalContentAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </DockPanel>
+  </Border>
+</UserControl>
