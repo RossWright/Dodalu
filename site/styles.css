@@ -109,6 +109,7 @@ button { font: inherit; }
 .download-card.warning { border-color: rgba(240,180,41,.55); }
 .download-meta { min-height: 24px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .channel { display: inline-flex; align-items: center; min-height: 21px; padding: 3px 8px; border-radius: 999px; color: #172028; background: #a8beb5; font-size: 9px; font-weight: 800; letter-spacing: .08em; line-height: 1; text-transform: uppercase; }
+.channel.alpha { background: #e2c56a; }
 .channel.beta { background: #86d9ad; }
 .channel.stable { background: #9eb1c4; }
 .channel.notice { background: var(--accent); }
