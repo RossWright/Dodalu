@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <!-- Default dark-board columns from the review screenshot: #5C3435, #282F4D, #2B4E37. -->
+  <g>
+    <rect x="18" y="18" width="66.666" height="220" rx="2" fill="#5C3435"/>
+    <rect x="27" y="30" width="48.666" height="24" rx="2" fill="#FFFFFF"/>
+    <rect x="27" y="63" width="48.666" height="24" rx="2" fill="#FFFFFF"/>
+    <rect x="27" y="96" width="48.666" height="24" rx="2" fill="#FFFFFF"/>
+
+    <rect x="94.667" y="18" width="66.666" height="220" rx="2" fill="#282F4D"/>
+    <rect x="103.667" y="30" width="48.666" height="24" rx="2" fill="#FFFFFF"/>
+    <rect x="103.667" y="63" width="48.666" height="24" rx="2" fill="#FFFFFF"/>
+
+    <rect x="171.333" y="18" width="66.666" height="220" rx="2" fill="#2B4E37"/>
+    <rect x="180.333" y="30" width="48.666" height="24" rx="2" fill="#FFFFFF"/>
+  </g>
+</svg>

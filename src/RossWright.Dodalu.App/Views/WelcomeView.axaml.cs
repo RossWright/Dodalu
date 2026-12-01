@@ -26,7 +26,7 @@ public sealed partial class WelcomeView : UserControl
     private const double TileSize = 360;
     private static readonly object ActionsTileTag = new();
     private static readonly Uri TileAssetUri = new("avares://Dodalu/Assets/bg_tile.png");
-    private static readonly Uri HappyRobotUri = new("avares://Dodalu/Assets/happy_robot.png");
+    private static readonly Uri LogoUri = new("avares://Dodalu/Assets/logo.png");
 
     private readonly Border _topChromeBar;
     private readonly TextBlock _welcomeTitleText;
@@ -112,7 +112,7 @@ public sealed partial class WelcomeView : UserControl
         ConfigureAgentsToolbarButton();
         ConfigureCloseButton();
         LoadTileBackground();
-        LoadRobot();
+        LoadLogo();
         ActualThemeVariantChanged += (_, _) =>
         {
             ApplyTheme();
@@ -262,11 +262,11 @@ public sealed partial class WelcomeView : UserControl
         }
     }
 
-    private void LoadRobot()
+    private void LoadLogo()
     {
         try
         {
-            _robotImage.Source = new Bitmap(AssetLoader.Open(HappyRobotUri));
+            _robotImage.Source = new Bitmap(AssetLoader.Open(LogoUri));
         }
         catch
         {
@@ -374,7 +374,7 @@ public sealed partial class WelcomeView : UserControl
             _settingsOpen ? "Close settings" : "Settings",
             dark,
             active: _settingsOpen);
-        // Agents keeps the agent.png opacity-mask content; only restyle chrome.
+        // Agents uses the product logo; only restyle the button chrome.
         _agentsButton.Background = new SolidColorBrush(Color.Parse(dark ? "#2a3340" : "#ffffff"));
         _agentsButton.BorderBrush = DividerBrush();
         _agentsButton.BorderThickness = new Thickness(1);
@@ -427,33 +427,20 @@ public sealed partial class WelcomeView : UserControl
     private Control CreateAgentsIcon(double size) =>
         AgentsIconFactory.Create(size, ActualThemeVariant);
 
-    private Border? _agentsToolbarIcon;
-
     private void ConfigureAgentsToolbarButton()
     {
-        var bitmap = new Bitmap(AssetLoader.Open(new Uri("avares://Dodalu/Assets/agent.png")));
-        _agentsToolbarIcon = new Border
+        _agentsButton.Content = new Image
         {
             Width = 18,
             Height = 18,
-            Background = IconForegroundBrush(),
-            OpacityMask = new ImageBrush(bitmap)
-            {
-                Stretch = Stretch.Uniform,
-                AlignmentX = AlignmentX.Center,
-                AlignmentY = AlignmentY.Center
-            }
+            Stretch = Stretch.Uniform,
+            Source = new Bitmap(AssetLoader.Open(new Uri("avares://Dodalu/Assets/logo.png")))
         };
-        _agentsButton.Content = _agentsToolbarIcon;
         ToolTip.SetTip(_agentsButton, "Agents");
     }
 
     private void ApplyAgentsToolbarButtonTheme()
     {
-        if (_agentsToolbarIcon is not null)
-        {
-            _agentsToolbarIcon.Background = IconForegroundBrush();
-        }
     }
 
     private IBrush IconForegroundBrush()

@@ -24,7 +24,7 @@ focused pane.
 | Project Folder | Click Project Folder | Tab to Project Folder, Space/Enter; folder picker |
 | Sort catalog | Click sort, pick a mode | Tab to sort, Space/Enter, Tab/arrows in popup, Space/Enter |
 | Settings (theme/updates) | Click gear | Tab to gear, Space/Enter |
-| Agents (machine MCP) | Click robot | Tab to robot, Space/Enter |
+| Agents (machine MCP) | Click Agents | Tab to Agents, Space/Enter |
 | Help | Click ? | Tab to ?, or **F1** / **Ctrl+/** |
 | MCP install / dismiss | Click Install / × | Tab to those buttons |
 | Dismiss Quick Board / settings popup | Click outside | **Esc** |
@@ -43,7 +43,7 @@ focused pane.
 | Search cards | Type in search box; Search / Enter | Tab to search, type; Enter applies; × clears |
 | Include specs in search | Toggle switch | Tab to switch, Space |
 | Edit board (structure + right Board panel) | Click edit-board | Tab to edit-board, Space/Enter; toggle again to close (no float/close chrome) |
-| Agents (project MCP) | Click robot | Tab to robot, Space/Enter |
+| Agents (project MCP) | Click Agents | Tab to Agents, Space/Enter |
 | Help | Click ? | Tab to ?, or **F1** |
 | Open project folder | Click path under title | Tab to path, Space/Enter |
 | UI zoom | Status slider / + / − / wheel | Tab to zoom controls; **Ctrl++** / **Ctrl+-** / **Ctrl+0** |

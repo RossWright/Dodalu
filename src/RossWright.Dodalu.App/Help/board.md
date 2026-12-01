@@ -25,7 +25,7 @@ Select the edit-board control again when you are finished — that is how you di
 
 ## Agents on a board
 
-The robot button opens the **Agents** side panel for this project’s agent guidance (MCP registration for the board’s folder). Close it with **Done**, or open board editing (which closes Agents). This is different from the robot on the Boards page, which handles machine-wide MCP client setup. See [Agents & MCP](agents-mcp.md).
+**Agents** opens the side panel for this project’s agent guidance (MCP registration for the board’s folder). Close it with **Done**, or open board editing (which closes Agents). The Agents button on the Boards page handles machine-wide MCP client setup. See [Agents & MCP](agents-mcp.md).
 
 The status bar shows board stats and **UI zoom** (− / slider / +). **Ctrl++**, **Ctrl+-**, **Ctrl+0**, and **Ctrl+wheel** zoom the same way.
 

@@ -50,10 +50,10 @@ The **×** removes a tile from this catalog. It does not delete the board’s fi
 
 ## Toolbar
 
-Left to right: **sort**, **settings** (gear), **agents** (robot), then **help**.
+Left to right: **sort**, **settings** (gear), **Agents**, then **help**.
 
 - The gear toggles the app **Settings** side panel (theme, updates, custom themes). See [Settings](settings.md).
-- The robot manages machine-wide MCP setup for external AI clients. A first-run Agents banner can be dismissed until the next launch. See [Agents & MCP](agents-mcp.md).
+- **Agents** manages machine-wide MCP setup for external AI clients. A first-run Agents banner can be dismissed until the next launch. See [Agents & MCP](agents-mcp.md).
 - **F1**, **Ctrl+/**, or **?** opens this Boards help page.
 
 [← Help index](index.md)

@@ -95,7 +95,7 @@ public sealed partial class MainWindow : Window
     private string? _liveEditCardId;
     private string? _liveEditStageId;
     private DodaluState? _deferredBoardStateAfterLiveEdit;
-    private Border? _agentsIcon;
+    private Image? _agentsIcon;
     private Popup? _agentsPopup;
     private AgentsFlyout? _agentsFlyout;
     private readonly Border _agentsDock;
@@ -1957,11 +1957,6 @@ public sealed partial class MainWindow : Window
         _statusBar.BorderBrush = DividerBrush();
         _statusBoardStatsText.Foreground = MutedBrush();
         _statusZoomLabel.Foreground = MutedBrush();
-        if (_agentsIcon is not null)
-        {
-            _agentsIcon.Background = IconForegroundBrush();
-        }
-
         _cardDocumentPanel.SetPaneBrushes(AppBackgroundBrush(), SurfaceBrush(), DividerBrush());
         _cardDocumentPanel.FloatingBackground = AppBackgroundBrush();
         _boardEditDock.Background = SurfaceBrush();
@@ -6140,20 +6135,12 @@ public sealed partial class MainWindow : Window
 
     private void ConfigureAgentsButton(Button button, string tooltip, double iconSize = 18)
     {
-        // White silhouette PNG is used as an opacity mask so the fill follows the theme
-        // (light icon on dark mode, dark icon on light mode).
-        var bitmap = new Bitmap(AssetLoader.Open(new Uri("avares://Dodalu/Assets/agent.png")));
-        _agentsIcon = new Border
+        _agentsIcon = new Image
         {
             Width = iconSize,
             Height = iconSize,
-            Background = IconForegroundBrush(),
-            OpacityMask = new ImageBrush(bitmap)
-            {
-                Stretch = Stretch.Uniform,
-                AlignmentX = AlignmentX.Center,
-                AlignmentY = AlignmentY.Center
-            }
+            Stretch = Stretch.Uniform,
+            Source = new Bitmap(AssetLoader.Open(new Uri("avares://Dodalu/Assets/logo.png")))
         };
         button.Content = _agentsIcon;
         ToolTip.SetTip(button, tooltip);

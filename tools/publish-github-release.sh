@@ -3,8 +3,9 @@
 # Velopack's GithubSource reads releases.<channel>.json from that release.
 # Human installers on the same release are the website download files.
 #
-# Requires GH_TOKEN (Actions: github.token with contents:write).
-# Default repo is the current GitHub repo, then RossWright/Dodalu.
+# Requires GH_TOKEN (Actions: github.token with contents:write) or
+# DODALU_RELEASES_TOKEN. Default repo is the current GitHub repo, then
+# RossWright/Dodalu.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -41,7 +42,7 @@ fi
 
 TOKEN="${GH_TOKEN:-${DODALU_RELEASES_TOKEN:-}}"
 if [[ -z "$TOKEN" ]]; then
-  echo "Skipping GitHub Release $VERSION (set GH_TOKEN)." >&2
+  echo "Skipping GitHub Release $VERSION (set GH_TOKEN or DODALU_RELEASES_TOKEN)." >&2
   exit 0
 fi
 export GH_TOKEN="$TOKEN"
@@ -76,7 +77,7 @@ if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
     || gh release view "$TAG" --repo "$REPO" >/dev/null
 fi
 
-mapfile -t FILES < <(find "$PACK_DIR" -maxdepth 1 -type f ! -name '*.log' | sort)
+mapfile -t FILES < <(find "$PACK_DIR" -maxdepth 1 -type f ! -name '*.log' ! -name 'trusted-signing-metadata.json' | sort)
 
 if [[ ${#FILES[@]} -eq 0 ]]; then
   echo "No files to attach for $TAG from $PACK_DIR."

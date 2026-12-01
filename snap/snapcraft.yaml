@@ -21,7 +21,7 @@ issues: https://github.com/RossWright/Dodalu/issues
 contact: https://github.com/RossWright
 icon: snap/gui/dodalu.png
 
-grade: devel
+grade: stable
 # Strict: project folders under $HOME (home) or /media and /mnt (removable-media).
 # Classic was withdrawn; arbitrary paths outside those locations are out of scope.
 confinement: strict

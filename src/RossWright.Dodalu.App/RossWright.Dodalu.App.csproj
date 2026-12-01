@@ -25,9 +25,6 @@
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
     <AvaloniaResource Include="..\..\art\bg_tile.png" Link="Assets\bg_tile.png" />
-    <AvaloniaResource Include="..\..\art\agent.png" Link="Assets\agent.png" />
-    <AvaloniaResource Include="..\..\art\happy_robot.png" Link="Assets\happy_robot.png" />
-    <AvaloniaResource Include="..\..\art\dance_robot.png" Link="Assets\dancing_robot.png" />
     <AvaloniaResource Include="Help\**\*.md" />
     <Content Include="..\..\art\templates\**\*" Link="BuiltInTemplates\%(RecursiveDir)%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
