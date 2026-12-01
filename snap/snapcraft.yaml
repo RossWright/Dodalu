@@ -3,7 +3,7 @@ title: Dodalu
 # core26 matches Ubuntu 26.04 hosts for local --destructive-mode packs.
 # Self-contained .NET publish does not rely on base libc for the app payload.
 base: core26
-version: "2026.0.0-19"
+version: "2026.0.0"
 summary: Kanban board for project folders
 description: |
   Dodalu is a desktop kanban app for managing columns and cards against a
@@ -12,9 +12,12 @@ description: |
 
   Updates for the Snap build are delivered by snapd (snap refresh), not the
   in-app Velopack updater used by the Windows Setup / Linux AppImage builds.
+
+  Licensed under the Apache License, Version 2.0 with the Commons Clause.
+  https://dodalu.com/license.html
 # Apache-2.0 with the Commons Clause is not an SPDX id. Snapd rejects
-# unknown license strings, so omit the field. The store listing can still
-# describe the license. Do not set Apache-2.0 alone; that drops the clause.
+# unknown license strings, so omit the field. Do not set Apache-2.0 alone;
+# that drops the clause. The description above carries the license instead.
 website: https://dodalu.com
 source-code: https://github.com/RossWright/Dodalu
 issues: https://github.com/RossWright/Dodalu/issues
@@ -38,10 +41,15 @@ plugs:
 apps:
   dodalu:
     command: bin/Dodalu
+    command-chain:
+      - bin/dodalu-cursor-env
     # Same AppStream id as the .deb (com.dodalu.Dodalu) so App Center
     # treats the Snap and the package as one application.
     common-id: com.dodalu.Dodalu
-    desktop: meta/gui/com.dodalu.Dodalu.desktop
+    # Must be named dodalu.desktop. Snapcraft copies snap/gui/* into meta/gui
+    # and also writes meta/gui/<app>.desktop. A second name becomes a second
+    # launcher icon. The common-id above is what App Center uses to match the .deb.
+    desktop: snap/gui/dodalu.desktop
     plugs:
       - desktop
       - desktop-legacy
@@ -59,6 +67,11 @@ apps:
       LD_LIBRARY_PATH: $SNAP/bin:$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/usr/lib:$LD_LIBRARY_PATH
       # Tells the app this install can only use home + removable-media.
       DODALU_SNAP_FILE_ACCESS: home
+      # /etc/fonts inside the sandbox is unreadable. Point fontconfig at the
+      # config staged in this snap so host fonts (desktop plug) resolve.
+      # Without it Avalonia dies on the first monospace TextBlock.
+      FONTCONFIG_FILE: $SNAP/etc/fonts/fonts.conf
+      FONTCONFIG_PATH: $SNAP/etc/fonts
       # The home interface cannot read ~/.config or ~/.local. Keep settings
       # and quick boards in the snap's own writable directory.
       XDG_CONFIG_HOME: $SNAP_USER_DATA/.config
@@ -113,6 +126,37 @@ parts:
       - libpng16-16t64
       - zlib1g
       - libexpat1
+      # core26 has no ICU, and strict confinement cannot see the host libicu.
+      # .NET is set to real cultures, so startup fail-fasts in Velopack without this.
+      - libicu78
+      # Cursor theme plus gsettings so the pointer matches the desktop size.
+      # The icon files themselves are trimmed in override-prime.
+      - yaru-theme-icon
+      - libglib2.0-bin
+      - gsettings-desktop-schemas
+      - dconf-gsettings-backend
+    override-prime: |
+      craftctl default
+      icons="$CRAFT_PRIME/usr/share/icons"
+      if [ -d "$icons" ]; then
+        for theme in "$icons"/Yaru*; do
+          [ -d "$theme" ] || continue
+          find "$theme" -mindepth 1 -maxdepth 1 \
+            ! -name cursors ! -name cursor.theme ! -name index.theme \
+            -exec rm -rf {} +
+        done
+      fi
 
-  # Desktop + icon from snap/gui (auto-staged by snapcraft into meta/gui).
-  # No extra part required when files live under snap/gui/.
+  cursor-env:
+    plugin: dump
+    source: snap/local
+    source-type: local
+    organize:
+      dodalu-cursor-env: bin/dodalu-cursor-env
+    stage:
+      - bin/dodalu-cursor-env
+    prime:
+      - bin/dodalu-cursor-env
+
+  # Icon from snap/gui (snapcraft stages it as meta/gui/icon.png).
+  # The launcher entry is snap/gui/dodalu.desktop, named after the app.

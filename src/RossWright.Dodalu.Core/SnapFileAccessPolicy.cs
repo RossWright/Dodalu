@@ -132,8 +132,8 @@ public sealed class SnapFileAccessPolicy
 
             return SnapFileAccessDecision.Deny(
                 "Removable drive is not connected",
-                "This Snap can open a folder on a drive mounted under /media, /mnt, or /run/media after removable storage is connected. Run this once in a terminal, then choose the folder again:\n\n"
-                + $"sudo snap connect {_snapName}:removable-media");
+                "This folder is on a drive mounted under /media, /mnt, or /run/media. A shortcut in your home directory still opens that drive, and Snap will not read it until removable storage is connected. Run this once in a terminal, then open the board again:",
+                $"sudo snap connect {_snapName}:removable-media");
         }
 
         var homeText = string.IsNullOrWhiteSpace(_homeDirectory)
@@ -149,7 +149,13 @@ public sealed class SnapFileAccessPolicy
         var decision = Evaluate(path);
         if (!decision.IsAllowed)
         {
-            throw new InvalidOperationException(decision.Message);
+            var message = decision.Message;
+            if (!string.IsNullOrWhiteSpace(decision.CopyText))
+            {
+                message = message.TrimEnd() + Environment.NewLine + Environment.NewLine + decision.CopyText;
+            }
+
+            throw new InvalidOperationException(message);
         }
     }
 
@@ -202,12 +208,16 @@ public sealed class SnapFileAccessPolicy
     }
 }
 
-public readonly record struct SnapFileAccessDecision(bool IsAllowed, string Title, string Message)
+public readonly record struct SnapFileAccessDecision(
+    bool IsAllowed,
+    string Title,
+    string Message,
+    string? CopyText = null)
 {
     public static SnapFileAccessDecision Allow { get; } = new(true, "", "");
 
-    public static SnapFileAccessDecision Deny(string title, string message) =>
-        new(false, title, message);
+    public static SnapFileAccessDecision Deny(string title, string message, string? copyText = null) =>
+        new(false, title, message, copyText);
 }
 
 /// <summary>

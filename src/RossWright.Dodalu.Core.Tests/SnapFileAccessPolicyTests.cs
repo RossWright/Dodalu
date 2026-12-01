@@ -86,7 +86,7 @@ public sealed class SnapFileAccessPolicyTests
 
         Assert.False(decision.IsAllowed);
         Assert.Equal("Removable drive is not connected", decision.Title);
-        Assert.Contains("sudo snap connect dodalu:removable-media", decision.Message, StringComparison.Ordinal);
+        Assert.Equal("sudo snap connect dodalu:removable-media", decision.CopyText);
     }
 
     [Fact]

@@ -26,7 +26,8 @@ public static class SnapFileAccessPrompt
             decision.Title,
             decision.Message,
             "OK",
-            placement);
+            placement,
+            copyText: decision.CopyText);
         return false;
     }
 }

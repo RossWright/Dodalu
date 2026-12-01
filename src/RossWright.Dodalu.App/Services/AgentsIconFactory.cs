@@ -14,12 +14,12 @@ namespace RossWright.Dodalu.App.Services;
 /// </summary>
 public static class AgentsIconFactory
 {
-    private static readonly Uri LogoPng = new("avares://Dodalu/Assets/logo.png");
+    private static readonly Uri AgentPng = new("avares://Dodalu/Assets/agent.png");
 
     public static Control Create(double size, ThemeVariant? themeVariant = null)
     {
         _ = themeVariant;
-        var bitmap = new Bitmap(AssetLoader.Open(LogoPng));
+        var bitmap = new Bitmap(AssetLoader.Open(AgentPng));
         return new Image
         {
             Width = size,

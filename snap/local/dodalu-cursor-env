@@ -1,0 +1,23 @@
+#!/bin/sh
+# The desktop cursor theme is not visible inside a strict snap, so Avalonia
+# draws a tiny fallback pointer. Read the session size when gsettings works,
+# and always point Xcursor at the Yaru cursors staged in this snap.
+export XCURSOR_PATH="${SNAP}/usr/share/icons${XCURSOR_PATH:+:$XCURSOR_PATH}"
+export GSETTINGS_SCHEMA_DIR="${SNAP}/usr/share/glib-2.0/schemas${GSETTINGS_SCHEMA_DIR:+:$GSETTINGS_SCHEMA_DIR}"
+export GIO_MODULE_DIR="${SNAP}/usr/lib/x86_64-linux-gnu/gio/modules${GIO_MODULE_DIR:+:$GIO_MODULE_DIR}"
+
+theme=""
+size=""
+if [ -x "${SNAP}/usr/bin/gsettings" ]; then
+  theme=$(${SNAP}/usr/bin/gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null | tr -d "'\"")
+  size=$(${SNAP}/usr/bin/gsettings get org.gnome.desktop.interface cursor-size 2>/dev/null | tr -dc '0-9')
+fi
+if [ -z "$theme" ] || [ ! -d "${SNAP}/usr/share/icons/${theme}/cursors" ]; then
+  theme=Yaru
+fi
+if [ -z "$size" ]; then
+  size=24
+fi
+export XCURSOR_THEME="$theme"
+export XCURSOR_SIZE="$size"
+exec "$@"

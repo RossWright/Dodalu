@@ -35,6 +35,7 @@ public sealed partial class WelcomeView : UserControl
     private readonly ToggleButton _helpButton;
     private bool _helpOpen;
     private readonly Button _agentsButton;
+    private Border? _agentsToolbarIcon;
     private readonly ToggleButton _aboutButton;
     private bool _settingsOpen;
     private readonly Border _appSettingsDock;
@@ -374,7 +375,7 @@ public sealed partial class WelcomeView : UserControl
             _settingsOpen ? "Close settings" : "Settings",
             dark,
             active: _settingsOpen);
-        // Agents uses the product logo; only restyle the button chrome.
+        // Agents keeps the agent.png opacity-mask content; only restyle chrome.
         _agentsButton.Background = new SolidColorBrush(Color.Parse(dark ? "#2a3340" : "#ffffff"));
         _agentsButton.BorderBrush = DividerBrush();
         _agentsButton.BorderThickness = new Thickness(1);
@@ -429,18 +430,29 @@ public sealed partial class WelcomeView : UserControl
 
     private void ConfigureAgentsToolbarButton()
     {
-        _agentsButton.Content = new Image
+        var bitmap = new Bitmap(AssetLoader.Open(new Uri("avares://Dodalu/Assets/agent.png")));
+        _agentsToolbarIcon = new Border
         {
             Width = 18,
             Height = 18,
-            Stretch = Stretch.Uniform,
-            Source = new Bitmap(AssetLoader.Open(new Uri("avares://Dodalu/Assets/logo.png")))
+            Background = IconForegroundBrush(),
+            OpacityMask = new ImageBrush(bitmap)
+            {
+                Stretch = Stretch.Uniform,
+                AlignmentX = AlignmentX.Center,
+                AlignmentY = AlignmentY.Center
+            }
         };
+        _agentsButton.Content = _agentsToolbarIcon;
         ToolTip.SetTip(_agentsButton, "Agents");
     }
 
     private void ApplyAgentsToolbarButtonTheme()
     {
+        if (_agentsToolbarIcon is not null)
+        {
+            _agentsToolbarIcon.Background = IconForegroundBrush();
+        }
     }
 
     private IBrush IconForegroundBrush()
