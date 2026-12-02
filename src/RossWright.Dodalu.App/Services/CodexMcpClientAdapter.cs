@@ -1,4 +1,5 @@
 using System.Text;
+using RossWright.Dodalu.Core;
 
 namespace RossWright.Dodalu.App.Services;
 
@@ -79,11 +80,8 @@ public sealed class CodexMcpClientAdapter : IMcpClientAdapter
 
     public string BuildInstallSnippet(string command) => BuildMcpConfigBlock(command).TrimEnd() + "\n";
 
-    private static string GetGlobalConfigPath()
-    {
-        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return Path.Combine(profile, ".codex", "config.toml");
-    }
+    private static string GetGlobalConfigPath() =>
+        Path.Combine(SnapUserHome.Current(), ".codex", "config.toml");
 
     internal static string BuildMcpConfigBlock(string command)
     {

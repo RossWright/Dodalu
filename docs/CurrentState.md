@@ -90,7 +90,9 @@ Card #00042 (content/look/shell split) is implemented: `dodalu.json` (content)
 - Unsigned macOS `.app` zip via `tools/pack-osx.sh` → `artifacts/velopack/osx-beta/`
   (cross-compiled `osx-arm64`; not notarized; CI channel `osx-alpha`)
 - Linux Snap via `tools/pack-snap.sh` → `artifacts/snap/dodalu_*_amd64.snap`
-  (strict; updates via snapd, not Velopack)
+  (strict; updates via snapd, not Velopack). Cursor detection uses
+  `SNAP_REAL_HOME` plus the `dot-cursor` / `cursor-local-bin` /
+  `cursor-host-files` plugs ([Installer.md](Installer.md)).
 - Product versioning: `year.major.minor` + train (`2026.0.0-19.0` alpha,
   `2026.0.0-19` beta, `2026.0.0` stable). Last public hyphen-beta is
   **`2026.0.0-beta.18`**. See [CICD.md](CICD.md).

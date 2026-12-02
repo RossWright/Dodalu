@@ -1,18 +1,26 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using RossWright.Dodalu.Core;
 
 namespace RossWright.Dodalu.App.Services;
 
 public sealed class CursorMcpClientAdapter : IMcpClientAdapter
 {
     private const string ServerName = "dodalu";
+    private readonly Func<bool> _installationProbe;
 
-    public CursorMcpClientAdapter(string? configPath = null)
+    public CursorMcpClientAdapter(string? configPath = null, Func<bool>? installationProbe = null)
     {
-        ConfigPath = string.IsNullOrWhiteSpace(configPath)
-            ? GetConfigPath()
-            : Path.GetFullPath(configPath);
+        var explicitConfig = !string.IsNullOrWhiteSpace(configPath);
+        ConfigPath = explicitConfig
+            ? Path.GetFullPath(configPath!)
+            : GetConfigPath();
+        // An injected config path is a specific file (tests, alternate layouts).
+        // The machine-wide probe would mark that adapter detected whenever Cursor
+        // happens to be installed on the computer running the test.
+        _installationProbe = installationProbe
+            ?? (explicitConfig ? static () => false : CursorInstallation.IsPresent);
     }
 
     public McpClientKind Kind => McpClientKind.Cursor;
@@ -22,7 +30,8 @@ public sealed class CursorMcpClientAdapter : IMcpClientAdapter
     public string ConfigPath { get; }
 
     public bool IsDetected => Directory.Exists(Path.GetDirectoryName(ConfigPath)!)
-        || File.Exists(ConfigPath);
+        || File.Exists(ConfigPath)
+        || _installationProbe();
 
     public async Task<McpClientStatus> GetStatusAsync(string expectedCommand, string? expectedVersion)
     {
@@ -52,11 +61,20 @@ public sealed class CursorMcpClientAdapter : IMcpClientAdapter
 
     public async Task InstallAsync(string command)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
-        var root = await McpJsonRegistration.LoadObjectAsync(ConfigPath);
-        var servers = McpJsonRegistration.EnsureObject(root, "mcpServers");
-        servers[ServerName] = BuildServerObject(command);
-        await McpJsonRegistration.SaveAsync(ConfigPath, root);
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
+            var root = await McpJsonRegistration.LoadObjectAsync(ConfigPath);
+            var servers = McpJsonRegistration.EnsureObject(root, "mcpServers");
+            servers[ServerName] = BuildServerObject(command);
+            await McpJsonRegistration.SaveAsync(ConfigPath, root);
+        }
+        catch (Exception ex) when (IsSnapConfigDenied(ex))
+        {
+            throw new InvalidOperationException(
+                CursorInstallation.SnapConfigAccessMessage(Environment.GetEnvironmentVariable("SNAP_NAME")),
+                ex);
+        }
     }
 
     public Task UninstallAsync() =>
@@ -78,11 +96,12 @@ public sealed class CursorMcpClientAdapter : IMcpClientAdapter
         ["args"] = new JsonArray()
     };
 
-    private static string GetConfigPath()
-    {
-        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return Path.Combine(profile, ".cursor", "mcp.json");
-    }
+    private static string GetConfigPath() =>
+        CursorInstallation.ConfigFile(SnapUserHome.Current());
+
+    private static bool IsSnapConfigDenied(Exception ex) =>
+        SnapUserHome.IsInsideSnap()
+        && ex is UnauthorizedAccessException or IOException;
 
     private static string? ReadConfiguredCommand(string text)
     {

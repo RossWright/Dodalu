@@ -32,11 +32,24 @@ Tag-driven beta CI/CD and DNS: [CICD.md](CICD.md). IT deploy switches:
   `Dodalu.exe --uninstall-cleanup`.
 - **Linux Snap (App Center path):** `tools/pack-snap.sh` → strict snap with
   proper Name/Icon. The snap sets `DODALU_SNAP_FILE_ACCESS=home`. The app
-  refuses a project outside the home directory, a hidden directory, or a
-  drive under `/media`, `/mnt`, or `/run/media` until
+  refuses a project outside the real home (`SNAP_REAL_HOME`; snapd rewrites
+  `HOME` to `$SNAP_USER_DATA`), a hidden directory, or a drive under
+  `/media`, `/mnt`, or `/run/media` until
   `snap connect dodalu:removable-media`. Settings and quick boards use the
   snap's writable area (`XDG_*` → `$SNAP_USER_DATA`), because the home
   interface cannot read `~/.config` or `~/.local`.
+  Cursor detection reads `$SNAP_REAL_HOME/.cursor` and the Cursor binary
+  (`~/.local/bin/cursor`, `/snap/bin/cursor`, and the host copies of
+  `/usr/bin/cursor`, `/usr/share/cursor`, and `/opt/Cursor` through
+  `/var/lib/snapd/hostfs`). The home and desktop plugs do not expose those
+  paths. After a local install, connect:
+  `sudo snap connect dodalu:dot-cursor`,
+  `sudo snap connect dodalu:cursor-local-bin`, and
+  `sudo snap connect dodalu:cursor-host-files`.
+  `dot-cursor` is the plug Setup uses to write `~/.cursor/mcp.json`.
+  `personal-files` and `system-files` need a store declaration before a
+  published revision can install. `bin/dodalu-cursor-env` only sets the
+  pointer theme; it does not look for the Cursor IDE.
   Local test: `sudo snap install --dangerous ….snap`. Store listing via
   Snapcraft (`edge` while `grade: devel`, then `stable`). **Updates: snapd**
   (`snap refresh`), not Velopack. In-app update check reports that when

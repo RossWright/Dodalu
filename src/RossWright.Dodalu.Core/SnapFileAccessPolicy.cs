@@ -4,10 +4,12 @@ namespace RossWright.Dodalu.Core;
 
 /// <summary>
 /// Strict Snap installs set <see cref="SignalVariable"/> to <see cref="HomeSignal"/>.
-/// The home interface can read and write a project under the user's home directory
-/// when no directory name starts with a dot, and the snap's own data directories.
-/// Removable drives (/media, /mnt, /run/media) need the removable-media plug.
-/// Other deployments leave the variable unset and are unrestricted.
+/// The home interface can read and write a project under the user's real home
+/// (<see cref="SnapUserHome"/>; snapd rewrites <c>HOME</c> to the revision data
+/// directory) when no directory name starts with a dot, and the snap's own data
+/// directories. Removable drives (/media, /mnt, /run/media) need the
+/// removable-media plug. Other deployments leave the variable unset and are
+/// unrestricted.
 /// </summary>
 public sealed class SnapFileAccessPolicy
 {
@@ -53,7 +55,7 @@ public sealed class SnapFileAccessPolicy
     {
         var signal = Environment.GetEnvironmentVariable(SignalVariable);
         var restricted = string.Equals(signal, HomeSignal, StringComparison.Ordinal);
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = SnapUserHome.Current();
         var writable = new List<string>();
         foreach (var candidate in new[]
         {

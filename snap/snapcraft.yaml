@@ -37,6 +37,27 @@ platforms:
 plugs:
   desktop:
     mount-host-font-cache: true
+  # Cursor's MCP config is ~/.cursor on the real home (SNAP_REAL_HOME).
+  # The home plug skips top-level dot directories, and the desktop plug does
+  # not mount the host's /usr. These plugs are manual-connect. The store must
+  # allow personal-files and system-files before a published revision can
+  # install them. Local: sudo snap connect dodalu:dot-cursor
+  dot-cursor:
+    interface: personal-files
+    write:
+      - $HOME/.cursor
+  cursor-local-bin:
+    interface: personal-files
+    read:
+      - $HOME/.local/bin/cursor
+      - $HOME/.local/bin/cursor-agent
+  cursor-host-files:
+    interface: system-files
+    read:
+      - /var/lib/snapd/hostfs/usr/bin/cursor
+      - /var/lib/snapd/hostfs/usr/share/cursor
+      - /var/lib/snapd/hostfs/opt/Cursor
+      - /snap/bin/cursor
 
 apps:
   dodalu:
@@ -61,6 +82,9 @@ apps:
       - home
       - removable-media
       - network
+      - dot-cursor
+      - cursor-local-bin
+      - cursor-host-files
     environment:
       DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "0"
       # Bundled Avalonia/Skia libs, then staged desktop libraries.
