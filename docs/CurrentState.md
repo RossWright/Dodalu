@@ -96,9 +96,11 @@ Card #00042 (content/look/shell split) is implemented: `dodalu.json` (content)
   lines. Set up Dodalu MCP is dismissed first; Install then uses that
   dialog for the checked clients only. **Maybe Later** and the close icon
   leave without registering. **OK** rechecks and continues only when the
-  needed plugs are connected. A detected client with any plug still
-  disconnected, including one of Cursor's three, stays on that checklist
-  and shows **Blocked** and **Unblock** on that row. Unblock opens the dialog for
+  needed plugs are connected. Inside a snap, a client stays on that
+  checklist while any of its plugs is disconnected, even when the
+  filesystem probe does not see it. One connected Cursor plug is not
+  enough to drop it. A detected client in that state shows **Blocked**
+  and **Unblock**. Unblock opens the dialog for
   that client only. Cursor: `dot-cursor`, `cursor-local-bin`,
   `cursor-host-files`. Codex: `dot-codex`. Copilot: `dot-config-copilot`
   (`$HOME/.config/Code`). Claude: `dot-config-claude`. Any dialog that shows a

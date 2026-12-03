@@ -89,8 +89,9 @@ public static class SnapAgentAccess
     }
 
     /// <summary>
-    /// A detected client inside a snap whose plugs are not all connected.
-    /// Undetected clients stay "Not Detected". Outside a snap this is false.
+    /// Inside a snap, a client we can see, or one the user has started
+    /// connecting, while any of its plugs is still disconnected.
+    /// No evidence and no connected plug stays "Not Detected".
     /// </summary>
     public static bool ClientIsBlocked(
         bool isDetected,
@@ -98,14 +99,21 @@ public static class SnapAgentAccess
         Func<string, bool> isConnected,
         bool insideSnap)
     {
-        return isDetected && !ClientIsReady(kind, isConnected, insideSnap);
+        if (!insideSnap || ClientIsReady(kind, isConnected, insideSnap))
+        {
+            return false;
+        }
+
+        return isDetected || AnyPlugConnected(kind, isConnected);
     }
 
     /// <summary>
-    /// Launch checklist ("Set up Dodalu MCP"). A detected client with no
-    /// registration is included. Inside a snap, a detected client is also
-    /// included when any of its plugs are still disconnected, even if Dodalu
-    /// MCP is already registered. One connected Cursor plug is not enough.
+    /// Launch checklist ("Set up Dodalu MCP"). Outside a snap this is the
+    /// detected clients that are not registered yet. Inside a snap, any
+    /// disconnected plug keeps that client on the list. The filesystem probe
+    /// is not required: connecting one Cursor plug, or none, still leaves
+    /// the other plugs disconnected, and that used to return before the
+    /// plugs were considered.
     /// </summary>
     public static bool IncludeInLaunchChecklist(
         bool isDetected,
@@ -114,17 +122,30 @@ public static class SnapAgentAccess
         Func<string, bool> isConnected,
         bool insideSnap)
     {
-        if (!isDetected)
+        if (!insideSnap)
         {
-            return false;
+            return isDetected && !hasRegistration;
         }
 
-        if (!hasRegistration)
+        if (!ClientIsReady(kind, isConnected, insideSnap: true))
         {
             return true;
         }
 
-        return ClientIsBlocked(isDetected, kind, isConnected, insideSnap);
+        return isDetected && !hasRegistration;
+    }
+
+    private static bool AnyPlugConnected(McpClientKind kind, Func<string, bool> isConnected)
+    {
+        foreach (var plug in PlugsFor(kind))
+        {
+            if (isConnected(plug))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static SnapAgentPrompt? BuildPrompt(Func<string, bool> isConnected, string? snapName)

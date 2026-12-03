@@ -359,11 +359,41 @@ public sealed class SnapAgentAccessTests
             McpClientKind.Cursor,
             _ => true,
             insideSnap: true));
-        Assert.False(SnapAgentAccess.IncludeInLaunchChecklist(
+    }
+
+    [Fact]
+    public void Filesystem_probe_miss_does_not_omit_a_client_with_a_disconnected_plug()
+    {
+        // Copilot stays visible through ~/.config/Code. Cursor's probe stays false
+        // when the granted path is not one IsDetected checks, or after a reinstall
+        // drops the plug. The checklist used to return before looking at plugs.
+        Assert.True(SnapAgentAccess.IncludeInLaunchChecklist(
             isDetected: false,
             hasRegistration: false,
             McpClientKind.Cursor,
             name => name == SnapAgentAccess.DotCursor,
+            insideSnap: true));
+        Assert.True(SnapAgentAccess.IncludeInLaunchChecklist(
+            isDetected: false,
+            hasRegistration: true,
+            McpClientKind.Cursor,
+            _ => false,
+            insideSnap: true));
+        Assert.True(SnapAgentAccess.IncludeInLaunchChecklist(
+            isDetected: false,
+            hasRegistration: false,
+            McpClientKind.Codex,
+            _ => false,
+            insideSnap: true));
+        Assert.False(SnapAgentAccess.IncludeInLaunchChecklist(
+            isDetected: false,
+            hasRegistration: false,
+            McpClientKind.Cursor,
+            _ => false,
+            insideSnap: false));
+        Assert.False(SnapAgentAccess.ClientIsReady(
+            McpClientKind.Cursor,
+            name => name == SnapAgentAccess.CursorHostFiles,
             insideSnap: true));
     }
 }

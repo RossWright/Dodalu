@@ -52,9 +52,10 @@ Tag-driven beta CI/CD and DNS: [CICD.md](CICD.md). IT deploy switches:
   dialog for the checked clients only (Cursor adds its three plugs; Copilot
   adds `dot-config-copilot`). **OK** checks again and continues setup only
   when those plugs are connected. **Maybe Later** and the close icon leave
-  without registering. In the Agents list, a detected client whose plugs are
-  still disconnected, including only one of Cursor's three plugs, shows
-  **Blocked** and **Unblock** and stays on that checklist. Unblock opens the
+  without registering. Inside a snap, Set up Dodalu MCP lists a client while
+  any of its plugs is disconnected, even when the filesystem probe does not
+  see it. One connected Cursor plug does not drop it. In the Agents list, a
+  detected client in that state shows **Blocked** and **Unblock**. Unblock opens the
   same dialog for that client only. A client that is not installed stays
   **Not Detected**. Once its plugs are connected, it keeps the existing
   setup status and **Setup** button. Cursor needs `dot-cursor`,
