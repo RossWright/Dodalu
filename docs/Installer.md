@@ -53,7 +53,8 @@ Tag-driven beta CI/CD and DNS: [CICD.md](CICD.md). IT deploy switches:
   adds `dot-config-copilot`). **OK** checks again and continues setup only
   when those plugs are connected. **Maybe Later** and the close icon leave
   without registering. In the Agents list, a detected client whose plugs are
-  still disconnected shows **Blocked** and **Unblock**. Unblock opens the
+  still disconnected, including only one of Cursor's three plugs, shows
+  **Blocked** and **Unblock** and stays on that checklist. Unblock opens the
   same dialog for that client only. A client that is not installed stays
   **Not Detected**. Once its plugs are connected, it keeps the existing
   setup status and **Setup** button. Cursor needs `dot-cursor`,

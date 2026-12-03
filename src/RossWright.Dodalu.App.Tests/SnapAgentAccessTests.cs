@@ -310,4 +310,60 @@ public sealed class SnapAgentAccessTests
             _ => false,
             insideSnap: false));
     }
+
+    [Fact]
+    public void Partial_plug_connect_stays_blocked_and_on_the_launch_checklist()
+    {
+        foreach (var only in new[]
+        {
+            SnapAgentAccess.DotCursor,
+            SnapAgentAccess.CursorLocalBin,
+            SnapAgentAccess.CursorHostFiles
+        })
+        {
+            bool Connected(string name) => name == only;
+            Assert.False(SnapAgentAccess.ClientIsReady(
+                McpClientKind.Cursor,
+                Connected,
+                insideSnap: true));
+            Assert.True(SnapAgentAccess.ClientIsBlocked(
+                isDetected: true,
+                McpClientKind.Cursor,
+                Connected,
+                insideSnap: true));
+            Assert.True(SnapAgentAccess.IncludeInLaunchChecklist(
+                isDetected: true,
+                hasRegistration: true,
+                McpClientKind.Cursor,
+                Connected,
+                insideSnap: true));
+            var prompt = SnapAgentAccess.BuildSelectionPrompt(
+                [McpClientKind.Cursor],
+                Connected,
+                "dodalu",
+                insideSnap: true);
+            Assert.NotNull(prompt);
+            Assert.DoesNotContain($"dodalu:{only}", prompt!.CopyText, StringComparison.Ordinal);
+            Assert.Contains("sudo snap connect dodalu:", prompt.CopyText, StringComparison.Ordinal);
+        }
+
+        Assert.True(SnapAgentAccess.IncludeInLaunchChecklist(
+            isDetected: true,
+            hasRegistration: true,
+            McpClientKind.Copilot,
+            _ => false,
+            insideSnap: true));
+        Assert.False(SnapAgentAccess.IncludeInLaunchChecklist(
+            isDetected: true,
+            hasRegistration: true,
+            McpClientKind.Cursor,
+            _ => true,
+            insideSnap: true));
+        Assert.False(SnapAgentAccess.IncludeInLaunchChecklist(
+            isDetected: false,
+            hasRegistration: false,
+            McpClientKind.Cursor,
+            name => name == SnapAgentAccess.DotCursor,
+            insideSnap: true));
+    }
 }

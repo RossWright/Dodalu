@@ -101,6 +101,32 @@ public static class SnapAgentAccess
         return isDetected && !ClientIsReady(kind, isConnected, insideSnap);
     }
 
+    /// <summary>
+    /// Launch checklist ("Set up Dodalu MCP"). A detected client with no
+    /// registration is included. Inside a snap, a detected client is also
+    /// included when any of its plugs are still disconnected, even if Dodalu
+    /// MCP is already registered. One connected Cursor plug is not enough.
+    /// </summary>
+    public static bool IncludeInLaunchChecklist(
+        bool isDetected,
+        bool hasRegistration,
+        McpClientKind kind,
+        Func<string, bool> isConnected,
+        bool insideSnap)
+    {
+        if (!isDetected)
+        {
+            return false;
+        }
+
+        if (!hasRegistration)
+        {
+            return true;
+        }
+
+        return ClientIsBlocked(isDetected, kind, isConnected, insideSnap);
+    }
+
     public static SnapAgentPrompt? BuildPrompt(Func<string, bool> isConnected, string? snapName)
     {
         var missing = Plugs.Where(plug => !isConnected(plug.Name));
