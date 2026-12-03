@@ -37,6 +37,42 @@ platforms:
 plugs:
   desktop:
     mount-host-font-cache: true
+  # Cursor's MCP config is ~/.cursor on the real home (SNAP_REAL_HOME).
+  # The home plug skips top-level dot directories, and the desktop plug does
+  # not mount the host's /usr. These plugs are manual-connect. The store must
+  # allow personal-files and system-files before a published revision can
+  # install them. Local: sudo snap connect dodalu:dot-cursor
+  dot-cursor:
+    interface: personal-files
+    write:
+      - $HOME/.cursor
+  cursor-local-bin:
+    interface: personal-files
+    read:
+      - $HOME/.local/bin/cursor
+      - $HOME/.local/bin/cursor-agent
+  cursor-host-files:
+    interface: system-files
+    read:
+      - /var/lib/snapd/hostfs/usr/bin/cursor
+      - /var/lib/snapd/hostfs/usr/share/cursor
+      - /var/lib/snapd/hostfs/opt/Cursor
+      - /snap/bin/cursor
+  # Codex, VS Code, and Claude Desktop keep config in hidden directories
+  # the home plug cannot read. XDG_CONFIG_HOME inside the snap points at
+  # the snap data dir, so the app reads these paths on SNAP_REAL_HOME.
+  dot-codex:
+    interface: personal-files
+    write:
+      - $HOME/.codex
+  dot-config-copilot:
+    interface: personal-files
+    write:
+      - $HOME/.config/Code
+  dot-config-claude:
+    interface: personal-files
+    write:
+      - $HOME/.config/Claude
 
 apps:
   dodalu:
@@ -61,6 +97,12 @@ apps:
       - home
       - removable-media
       - network
+      - dot-cursor
+      - cursor-local-bin
+      - cursor-host-files
+      - dot-codex
+      - dot-config-copilot
+      - dot-config-claude
     environment:
       DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "0"
       # Bundled Avalonia/Skia libs, then staged desktop libraries.

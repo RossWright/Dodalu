@@ -90,7 +90,22 @@ Card #00042 (content/look/shell split) is implemented: `dodalu.json` (content)
 - Unsigned macOS `.app` zip via `tools/pack-osx.sh` → `artifacts/velopack/osx-beta/`
   (cross-compiled `osx-arm64`; not notarized; CI channel `osx-alpha`)
 - Linux Snap via `tools/pack-snap.sh` → `artifacts/snap/dodalu_*_amd64.snap`
-  (strict; updates via snapd, not Velopack)
+  (strict; updates via snapd, not Velopack). Agent detection uses
+  `SNAP_REAL_HOME`. The Agents menu explains Snap Store grants, links to
+  `https://dodalu.com/#download`, and lists unconnected `snap connect`
+  lines. Set up Dodalu MCP is dismissed first; Install then uses that
+  dialog for the checked clients only. **Maybe Later** and the close icon
+  leave without registering. **OK** rechecks and continues only when the
+  needed plugs are connected. Inside a snap, a client stays on that
+  checklist while any of its plugs is disconnected, even when the
+  filesystem probe does not see it. One connected Cursor plug is not
+  enough to drop it. A detected client in that state shows **Blocked**
+  and **Unblock**. Unblock opens the dialog for
+  that client only. Cursor: `dot-cursor`, `cursor-local-bin`,
+  `cursor-host-files`. Codex: `dot-codex`. Copilot: `dot-config-copilot`
+  (`$HOME/.config/Code`). Claude: `dot-config-claude`. Any dialog that shows a
+  shell command puts a copy icon beside each line. See
+  [Installer.md](Installer.md).
 - Product versioning: `year.major.minor` + train (`2026.0.0-19.0` alpha,
   `2026.0.0-19` beta, `2026.0.0` stable). Last public hyphen-beta is
   **`2026.0.0-beta.18`**. See [CICD.md](CICD.md).

@@ -567,6 +567,15 @@ public sealed partial class AboutFlyout : UserControl
             return ClientUiStatus.NotDetected;
         }
 
+        if (SnapAgentAccess.ClientIsBlocked(
+                status.IsDetected,
+                status.Kind,
+                SnapPlug.IsConnected,
+                SnapUserHome.IsInsideSnap()))
+        {
+            return ClientUiStatus.Blocked;
+        }
+
         if (status.IsInstalled && !status.IsStale)
         {
             return ClientUiStatus.Ready;
@@ -587,8 +596,17 @@ public sealed partial class AboutFlyout : UserControl
         {
             ClientUiStatus.Ready => "Ready",
             ClientUiStatus.NotSetup => "Not Setup",
+            ClientUiStatus.Blocked => "Blocked",
             _ => "Not Detected"
         };
+
+        if (uiStatus == ClientUiStatus.Blocked)
+        {
+            var unblock = CreateActionButton("Unblock");
+            unblock.Click += async (_, _) => await UnblockClientAsync(row.Kind, unblock);
+            row.ActionHost.Content = unblock;
+            return;
+        }
 
         if (uiStatus == ClientUiStatus.Ready)
         {
@@ -619,6 +637,25 @@ public sealed partial class AboutFlyout : UserControl
             HorizontalContentAlignment = HorizontalAlignment.Center
         };
 
+    private async Task UnblockClientAsync(McpClientKind kind, Button actionButton)
+    {
+        var owner = ResolveOwnerWindow();
+        if (owner is null)
+        {
+            return;
+        }
+
+        if (!await SnapAgentAccessPrompt.EnsureSelectionReadyAsync(
+                owner,
+                [kind],
+                DialogPlacementHelper.CaptureLauncherBounds(actionButton)))
+        {
+            return;
+        }
+
+        await RefreshMcpStatusAsync();
+    }
+
     private async Task SetupClientAsync(McpClientKind kind, Button actionButton)
     {
         var adapter = _mcpRegistration.Adapters.FirstOrDefault(item => item.Kind == kind);
@@ -644,6 +681,11 @@ public sealed partial class AboutFlyout : UserControl
                 "Could not set up AI client",
                 resolveError ?? "RossWright.Dodalu.Mcp was not found beside the desktop app.",
                 launcherBounds);
+            return;
+        }
+
+        if (!await SnapAgentAccessPrompt.EnsureClientReadyAsync(owner, kind, launcherBounds))
+        {
             return;
         }
 
@@ -915,6 +957,7 @@ public sealed partial class AboutFlyout : UserControl
     private enum ClientUiStatus
     {
         NotDetected,
+        Blocked,
         NotSetup,
         Ready
     }

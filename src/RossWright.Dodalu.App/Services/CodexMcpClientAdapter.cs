@@ -1,4 +1,5 @@
 using System.Text;
+using RossWright.Dodalu.Core;
 
 namespace RossWright.Dodalu.App.Services;
 
@@ -48,16 +49,17 @@ public sealed class CodexMcpClientAdapter : IMcpClientAdapter
             error);
     }
 
-    public async Task InstallAsync(string command)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
-        var block = BuildMcpConfigBlock(command);
-        var existing = File.Exists(ConfigPath)
-            ? await File.ReadAllTextAsync(ConfigPath)
-            : "";
-        var updated = ReplaceServerBlock(existing, block);
-        await File.WriteAllTextAsync(ConfigPath, updated, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-    }
+    public Task InstallAsync(string command) =>
+        SnapAgentAccess.WriteAsync(SnapAgentAccess.DotCodex, async () =>
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
+            var block = BuildMcpConfigBlock(command);
+            var existing = File.Exists(ConfigPath)
+                ? await File.ReadAllTextAsync(ConfigPath)
+                : "";
+            var updated = ReplaceServerBlock(existing, block);
+            await File.WriteAllTextAsync(ConfigPath, updated, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        });
 
     public async Task UninstallAsync()
     {
@@ -79,11 +81,8 @@ public sealed class CodexMcpClientAdapter : IMcpClientAdapter
 
     public string BuildInstallSnippet(string command) => BuildMcpConfigBlock(command).TrimEnd() + "\n";
 
-    private static string GetGlobalConfigPath()
-    {
-        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return Path.Combine(profile, ".codex", "config.toml");
-    }
+    private static string GetGlobalConfigPath() =>
+        Path.Combine(SnapUserHome.Current(), ".codex", "config.toml");
 
     internal static string BuildMcpConfigBlock(string command)
     {

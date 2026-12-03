@@ -1,18 +1,26 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using RossWright.Dodalu.Core;
 
 namespace RossWright.Dodalu.App.Services;
 
 public sealed class CursorMcpClientAdapter : IMcpClientAdapter
 {
     private const string ServerName = "dodalu";
+    private readonly Func<bool> _installationProbe;
 
-    public CursorMcpClientAdapter(string? configPath = null)
+    public CursorMcpClientAdapter(string? configPath = null, Func<bool>? installationProbe = null)
     {
-        ConfigPath = string.IsNullOrWhiteSpace(configPath)
-            ? GetConfigPath()
-            : Path.GetFullPath(configPath);
+        var explicitConfig = !string.IsNullOrWhiteSpace(configPath);
+        ConfigPath = explicitConfig
+            ? Path.GetFullPath(configPath!)
+            : GetConfigPath();
+        // An injected config path is a specific file (tests, alternate layouts).
+        // The machine-wide probe would mark that adapter detected whenever Cursor
+        // happens to be installed on the computer running the test.
+        _installationProbe = installationProbe
+            ?? (explicitConfig ? static () => false : CursorInstallation.IsPresent);
     }
 
     public McpClientKind Kind => McpClientKind.Cursor;
@@ -22,7 +30,8 @@ public sealed class CursorMcpClientAdapter : IMcpClientAdapter
     public string ConfigPath { get; }
 
     public bool IsDetected => Directory.Exists(Path.GetDirectoryName(ConfigPath)!)
-        || File.Exists(ConfigPath);
+        || File.Exists(ConfigPath)
+        || _installationProbe();
 
     public async Task<McpClientStatus> GetStatusAsync(string expectedCommand, string? expectedVersion)
     {
@@ -50,14 +59,15 @@ public sealed class CursorMcpClientAdapter : IMcpClientAdapter
             error);
     }
 
-    public async Task InstallAsync(string command)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
-        var root = await McpJsonRegistration.LoadObjectAsync(ConfigPath);
-        var servers = McpJsonRegistration.EnsureObject(root, "mcpServers");
-        servers[ServerName] = BuildServerObject(command);
-        await McpJsonRegistration.SaveAsync(ConfigPath, root);
-    }
+    public Task InstallAsync(string command) =>
+        SnapAgentAccess.WriteAsync(SnapAgentAccess.DotCursor, async () =>
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
+            var root = await McpJsonRegistration.LoadObjectAsync(ConfigPath);
+            var servers = McpJsonRegistration.EnsureObject(root, "mcpServers");
+            servers[ServerName] = BuildServerObject(command);
+            await McpJsonRegistration.SaveAsync(ConfigPath, root);
+        });
 
     public Task UninstallAsync() =>
         McpJsonRegistration.RemoveServerAsync(ConfigPath, "mcpServers", ServerName);
@@ -78,11 +88,8 @@ public sealed class CursorMcpClientAdapter : IMcpClientAdapter
         ["args"] = new JsonArray()
     };
 
-    private static string GetConfigPath()
-    {
-        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return Path.Combine(profile, ".cursor", "mcp.json");
-    }
+    private static string GetConfigPath() =>
+        CursorInstallation.ConfigFile(SnapUserHome.Current());
 
     private static string? ReadConfiguredCommand(string text)
     {
@@ -139,14 +146,15 @@ public sealed class CopilotMcpClientAdapter : IMcpClientAdapter
             error);
     }
 
-    public async Task InstallAsync(string command)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
-        var root = await McpJsonRegistration.LoadObjectAsync(ConfigPath);
-        var servers = McpJsonRegistration.EnsureObject(root, "servers");
-        servers[ServerName] = BuildServerObject(command);
-        await McpJsonRegistration.SaveAsync(ConfigPath, root);
-    }
+    public Task InstallAsync(string command) =>
+        SnapAgentAccess.WriteAsync(SnapAgentAccess.DotConfigCopilot, async () =>
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
+            var root = await McpJsonRegistration.LoadObjectAsync(ConfigPath);
+            var servers = McpJsonRegistration.EnsureObject(root, "servers");
+            servers[ServerName] = BuildServerObject(command);
+            await McpJsonRegistration.SaveAsync(ConfigPath, root);
+        });
 
     public Task UninstallAsync() =>
         McpJsonRegistration.RemoveServerAsync(ConfigPath, "servers", ServerName);
@@ -167,11 +175,8 @@ public sealed class CopilotMcpClientAdapter : IMcpClientAdapter
         ["gallery"] = false
     };
 
-    private static string GetConfigPath()
-    {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(appData, "Code", "User", "mcp.json");
-    }
+    private static string GetConfigPath() =>
+        AgentConfigLocations.CopilotMcpFile(AgentConfigLocations.CurrentConfigHome());
 }
 
 public sealed class ClaudeMcpClientAdapter : IMcpClientAdapter
@@ -223,14 +228,15 @@ public sealed class ClaudeMcpClientAdapter : IMcpClientAdapter
             error);
     }
 
-    public async Task InstallAsync(string command)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
-        var root = await McpJsonRegistration.LoadObjectAsync(ConfigPath);
-        var servers = McpJsonRegistration.EnsureObject(root, "mcpServers");
-        servers[ServerName] = BuildServerObject(command);
-        await McpJsonRegistration.SaveAsync(ConfigPath, root);
-    }
+    public Task InstallAsync(string command) =>
+        SnapAgentAccess.WriteAsync(SnapAgentAccess.DotConfigClaude, async () =>
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
+            var root = await McpJsonRegistration.LoadObjectAsync(ConfigPath);
+            var servers = McpJsonRegistration.EnsureObject(root, "mcpServers");
+            servers[ServerName] = BuildServerObject(command);
+            await McpJsonRegistration.SaveAsync(ConfigPath, root);
+        });
 
     public Task UninstallAsync() =>
         McpJsonRegistration.RemoveServerAsync(ConfigPath, "mcpServers", ServerName);
@@ -250,11 +256,8 @@ public sealed class ClaudeMcpClientAdapter : IMcpClientAdapter
         ["args"] = new JsonArray()
     };
 
-    private static string GetConfigPath()
-    {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(appData, "Claude", "claude_desktop_config.json");
-    }
+    private static string GetConfigPath() =>
+        AgentConfigLocations.ClaudeConfigFile(AgentConfigLocations.CurrentConfigHome());
 }
 
 public static class McpJsonRegistration
