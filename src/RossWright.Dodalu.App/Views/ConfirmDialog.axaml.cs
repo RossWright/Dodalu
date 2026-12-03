@@ -90,6 +90,9 @@ public sealed partial class ConfirmDialog : Window
         }
     }
 
+    private const string CloseIconPath =
+        "M19 6.41 L17.59 5 L12 10.59 L6.41 5 L5 6.41 L10.59 12 L5 17.59 L6.41 19 L12 13.41 L17.59 19 L19 17.59 L13.41 12 Z";
+
     private void UsePlainTitleBar()
     {
         WindowDecorations = global::Avalonia.Controls.WindowDecorations.None;
@@ -97,8 +100,24 @@ public sealed partial class ConfirmDialog : Window
         CanMaximize = false;
         _titleBar.IsVisible = true;
         _titleText.Text = Title;
+        _titleText.FontSize = 18;
+        _titleText.FontWeight = FontWeight.SemiBold;
         _dialogRoot.BorderThickness = new Thickness(1);
         _dialogRoot.CornerRadius = new CornerRadius(10);
+        _titleCloseButton.Width = 28;
+        _titleCloseButton.Height = 28;
+        _titleCloseButton.MinWidth = 28;
+        _titleCloseButton.Padding = new Thickness(0);
+        _titleCloseButton.HorizontalContentAlignment = HorizontalAlignment.Center;
+        _titleCloseButton.VerticalContentAlignment = VerticalAlignment.Center;
+        _titleCloseButton.CornerRadius = new CornerRadius(8);
+        _titleCloseButton.BorderThickness = new Thickness(1);
+        _titleCloseButton.Content = new PathIcon
+        {
+            Data = Geometry.Parse(CloseIconPath),
+            Width = 12,
+            Height = 12
+        };
     }
 
     private void FitToScreen()
@@ -307,9 +326,18 @@ public sealed partial class ConfirmDialog : Window
         _dialogRoot.Background = surface;
         _messageText.Foreground = MutedBrush();
         _commandIntroText.Foreground = MutedBrush();
-        _titleText.Foreground = MutedBrush();
-        _titleCloseButton.Foreground = MutedBrush();
-        _dialogRoot.BorderBrush = new SolidColorBrush(Color.Parse(IsDark ? "#566173" : "#d8dee8"));
+        _titleText.Foreground = _titleBar.IsVisible ? PrimaryBrush() : MutedBrush();
+        _titleCloseButton.Foreground = PrimaryBrush();
+        _titleCloseButton.Background = SurfaceBrush();
+        _titleCloseButton.BorderBrush = DividerBrush();
+        if (_titleCloseButton.Content is PathIcon closeIcon)
+        {
+            closeIcon.Foreground = PrimaryBrush();
+        }
+
+        _dialogRoot.BorderBrush = _titleBar.IsVisible
+            ? DodaluBrand.AccentYellowBrush
+            : new SolidColorBrush(Color.Parse(IsDark ? "#566173" : "#d8dee8"));
         _linkButton.Foreground = LinkBrush();
         var copyBackground = CopyPanelBrush();
         var copyForeground = MutedBrush();
@@ -339,6 +367,16 @@ public sealed partial class ConfirmDialog : Window
     private IBrush MutedBrush()
     {
         return new SolidColorBrush(Color.Parse(IsDark ? "#b8c0cc" : "#3d4754"));
+    }
+
+    private IBrush PrimaryBrush()
+    {
+        return new SolidColorBrush(Color.Parse(IsDark ? "#f7f9fc" : "#18202b"));
+    }
+
+    private IBrush DividerBrush()
+    {
+        return new SolidColorBrush(Color.Parse(IsDark ? "#343d4a" : "#d8dee8"));
     }
 
     private IBrush CopyPanelBrush()

@@ -5952,13 +5952,13 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
+            _mcpSetupDismissedThisSession = true;
+            welcome.HideMcpSetup();
+
             if (!await SnapAgentAccessPrompt.EnsureSelectionReadyAsync(this, selected))
             {
                 return;
             }
-
-            _mcpSetupDismissedThisSession = true;
-            welcome.HideMcpSetup();
 
             try
             {

@@ -32,14 +32,12 @@
           <Button
               x:Name="TitleCloseButton"
               Grid.Column="1"
-              Width="32"
-              Height="32"
-              MinWidth="32"
+              Width="28"
+              Height="28"
+              MinWidth="28"
               Padding="0"
-              Background="Transparent"
-              BorderThickness="0"
-              Content="&#x2715;"
-              ToolTip.Tip="Close" />
+              HorizontalContentAlignment="Center"
+              VerticalContentAlignment="Center" />
         </Grid>
       </Border>
       <StackPanel
