@@ -25,6 +25,54 @@ public static class SnapAgentAccess
         new(DotConfigClaude, "Claude Desktop", "read and write ~/.config/Claude")
     ];
 
+    public const string DownloadSectionUrl = "https://dodalu.com/#download";
+
+    public const string DownloadLinkText = "Get the AppImage or .deb";
+
+    public const string StillMissingMessage =
+        "A grant is still missing, so Dodalu has not changed this client's settings. "
+        + "Run the commands that are still listed, then choose Done.";
+
+    public static IReadOnlyList<string> PlugsFor(McpClientKind kind) => kind switch
+    {
+        McpClientKind.Cursor => [DotCursor, CursorLocalBin, CursorHostFiles],
+        McpClientKind.Codex => [DotCodex],
+        McpClientKind.Copilot => [DotConfigCode],
+        McpClientKind.Claude => [DotConfigClaude],
+        _ => []
+    };
+
+    public static string ClientLabel(McpClientKind kind) => kind switch
+    {
+        McpClientKind.Cursor => "Cursor",
+        McpClientKind.Codex => "Codex",
+        McpClientKind.Copilot => "Copilot / VS Code",
+        McpClientKind.Claude => "Claude Desktop",
+        _ => kind.ToString()
+    };
+
+    /// <summary>
+    /// True outside a snap, and inside a snap once every plug for that client is connected.
+    /// Other clients' plugs do not count.
+    /// </summary>
+    public static bool ClientIsReady(McpClientKind kind, Func<string, bool> isConnected, bool insideSnap)
+    {
+        if (!insideSnap)
+        {
+            return true;
+        }
+
+        foreach (var plug in PlugsFor(kind))
+        {
+            if (!isConnected(plug))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static SnapAgentPrompt? BuildPrompt(Func<string, bool> isConnected, string? snapName)
     {
         var missing = Plugs.Where(plug => !isConnected(plug.Name)).ToList();
@@ -34,19 +82,48 @@ public static class SnapAgentAccess
         }
 
         var name = SnapName(snapName);
-        var details = string.Join(
-            Environment.NewLine,
-            missing.Select(plug => $"• {plug.Client} — {plug.Detail}"));
         var commands = string.Join(
             Environment.NewLine,
             missing.Select(plug => ConnectCommand(name, plug.Name)));
         return new SnapAgentPrompt(
-            "This Snap cannot see these AI clients until the plugs are connected. "
-            + "Paste the lines below in a terminal, then choose Refresh. "
-            + "Plugs that are already connected are left out."
+            "Dodalu was installed from the Snap Store, usually through Ubuntu App Center. "
+            + "That install keeps the app in a tighter sandbox, so extra security grants are required "
+            + "before it can integrate with AI clients."
             + Environment.NewLine
             + Environment.NewLine
-            + details,
+            + "Run each command below in a terminal. Grants that are already connected are left out."
+            + Environment.NewLine
+            + Environment.NewLine
+            + "You can instead reinstall from the website using the AppImage or the deb package. "
+            + "Those builds integrate with AI clients without these grants.",
+            commands,
+            DownloadLinkText,
+            DownloadSectionUrl);
+    }
+
+    /// <summary>
+    /// Command lines for plugs this client still needs. Null outside a snap and when
+    /// every plug for the client is already connected. Other clients are omitted.
+    /// </summary>
+    public static SnapAgentPrompt? BuildClientPrompt(
+        McpClientKind kind,
+        Func<string, bool> isConnected,
+        string? snapName,
+        bool insideSnap)
+    {
+        if (ClientIsReady(kind, isConnected, insideSnap))
+        {
+            return null;
+        }
+
+        var name = SnapName(snapName);
+        var commands = string.Join(
+            Environment.NewLine,
+            PlugsFor(kind)
+                .Where(plug => !isConnected(plug))
+                .Select(plug => ConnectCommand(name, plug)));
+        return new SnapAgentPrompt(
+            $"Run these commands in a terminal so Dodalu can integrate with {ClientLabel(kind)}, then choose Done.",
             commands);
     }
 
@@ -84,4 +161,8 @@ public static class SnapAgentAccess
 
 public sealed record SnapAgentPlug(string Name, string Client, string Detail);
 
-public sealed record SnapAgentPrompt(string Message, string CopyText);
+public sealed record SnapAgentPrompt(
+    string Message,
+    string CopyText,
+    string? LinkText = null,
+    string? LinkUrl = null);

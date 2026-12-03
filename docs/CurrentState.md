@@ -91,10 +91,13 @@ Card #00042 (content/look/shell split) is implemented: `dodalu.json` (content)
   (cross-compiled `osx-arm64`; not notarized; CI channel `osx-alpha`)
 - Linux Snap via `tools/pack-snap.sh` → `artifacts/snap/dodalu_*_amd64.snap`
   (strict; updates via snapd, not Velopack). Agent detection uses
-  `SNAP_REAL_HOME`. Agents shows `snap connect` lines for plugs that are
-  not connected (`dot-cursor`, `cursor-local-bin`, `cursor-host-files`,
-  `dot-codex`, `dot-config-code`, `dot-config-claude`). Any dialog that
-  shows a shell command puts a copy icon beside each line. See
+  `SNAP_REAL_HOME`. The Agents menu explains Snap Store grants, links to
+  `https://dodalu.com/#download`, and lists unconnected `snap connect`
+  lines. Setup on a client shows only that client's missing plugs and
+  rechecks before writing its config. Cursor: `dot-cursor`,
+  `cursor-local-bin`, `cursor-host-files`. Codex: `dot-codex`. Copilot:
+  `dot-config-code`. Claude: `dot-config-claude`. Any dialog that shows a
+  shell command puts a copy icon beside each line. See
   [Installer.md](Installer.md).
 - Product versioning: `year.major.minor` + train (`2026.0.0-19.0` alpha,
   `2026.0.0-19` beta, `2026.0.0` stable). Last public hyphen-beta is

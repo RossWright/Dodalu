@@ -37,7 +37,7 @@ public sealed class ShellCommandLinesTests
             ],
             split.Commands);
         Assert.DoesNotContain("sudo ", split.Message, StringComparison.Ordinal);
-        Assert.Contains("Paste the lines below", split.Message, StringComparison.Ordinal);
+        Assert.Contains("Snap Store", split.Message, StringComparison.Ordinal);
     }
 
     [Fact]

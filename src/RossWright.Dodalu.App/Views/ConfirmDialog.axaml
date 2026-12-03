@@ -45,6 +45,12 @@
               TextWrapping="Wrap"
               FontSize="13"
               LineHeight="19" />
+          <HyperlinkButton
+              x:Name="LinkButton"
+              IsVisible="False"
+              Padding="0"
+              HorizontalAlignment="Left"
+              HorizontalContentAlignment="Left" />
           <StackPanel
               x:Name="CopyCommands"
               Spacing="8"

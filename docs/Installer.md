@@ -44,12 +44,19 @@ Tag-driven beta CI/CD and DNS: [CICD.md](CICD.md). IT deploy switches:
   `/var/lib/snapd/hostfs`). Codex uses `$SNAP_REAL_HOME/.codex`. Copilot and
   Claude use `$SNAP_REAL_HOME/.config/Code` and `$SNAP_REAL_HOME/.config/Claude`
   (the snap's `XDG_CONFIG_HOME` redirect is only for Dodalu's own settings).
-  The home and desktop plugs do not expose those paths. Opening Agents inside
-  the snap shows a dialog with `sudo snap connect` lines for the plugs that
-  are not connected yet, and a **Connect plugs** button opens that dialog
-  again. Each command line has a copy icon, including the registration
-  failure that tells the user to connect a plug. The plugs are `dot-cursor`, `cursor-local-bin`, `cursor-host-files`,
-  `dot-codex`, `dot-config-code`, and `dot-config-claude`.
+  The home and desktop plugs do not expose those paths. Opening Agents on the
+  Boards page, or the Agents pane on a board, explains that a Snap Store
+  install (usually Ubuntu App Center) needs extra grants. The dialog lists
+  `sudo snap connect` lines for plugs that are not connected yet, each with a
+  copy icon, and links to `https://dodalu.com/#download` for the AppImage or
+  deb. **Connect plugs** opens that dialog again. Setup on one client lists
+  only that client's missing plugs. **Done** checks `snapctl is-connected`
+  again and continues the existing registration only when those plugs are
+  connected. Cursor needs `dot-cursor`, `cursor-local-bin`, and
+  `cursor-host-files`. Codex needs `dot-codex`. Copilot needs
+  `dot-config-code`. Claude needs `dot-config-claude`. Outside a snap these
+  dialogs stay hidden. The plugs are `dot-cursor`, `cursor-local-bin`,
+  `cursor-host-files`, `dot-codex`, `dot-config-code`, and `dot-config-claude`.
   `personal-files` and `system-files` need a store declaration before a
   published revision can install. `bin/dodalu-cursor-env` only sets the
   pointer theme; it does not look for the Cursor IDE.

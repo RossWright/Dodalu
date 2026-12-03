@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
@@ -11,6 +12,8 @@ namespace RossWright.Dodalu.App.Views;
 
 public sealed record ConfirmDialogResult(bool Confirmed, bool OptionChecked);
 
+public sealed record ConfirmRefresh(bool Done, string Message, string? CopyText);
+
 public sealed partial class ConfirmDialog : Window
 {
     private const string CopyIconData =
@@ -18,7 +21,10 @@ public sealed partial class ConfirmDialog : Window
 
     private readonly Border _dialogRoot;
     private readonly TextBlock _messageText;
+    private readonly HyperlinkButton _linkButton;
     private readonly StackPanel _copyCommands;
+    private string? _linkUrl;
+    private Func<Task<bool>>? _stayUntilDone;
     private readonly List<Border> _copyRows = [];
     private readonly List<TextBlock> _copyCommandTexts = [];
     private readonly List<Button> _copyCommandButtons = [];
@@ -35,6 +41,7 @@ public sealed partial class ConfirmDialog : Window
 
         _dialogRoot = this.FindControl<Border>("DialogRoot")!;
         _messageText = this.FindControl<TextBlock>("MessageText")!;
+        _linkButton = this.FindControl<HyperlinkButton>("LinkButton")!;
         _copyCommands = this.FindControl<StackPanel>("CopyCommands")!;
         _optionPanel = this.FindControl<StackPanel>("OptionPanel")!;
         _optionCheckBox = this.FindControl<CheckBox>("OptionCheckBox")!;
@@ -42,8 +49,9 @@ public sealed partial class ConfirmDialog : Window
         _confirmButton = this.FindControl<Button>("ConfirmButton")!;
         _cancelButton = this.FindControl<Button>("CancelButton")!;
 
-        _confirmButton.Click += (_, _) => Close(BuildResult(confirmed: true));
+        _confirmButton.Click += async (_, _) => await ConfirmClickedAsync();
         _cancelButton.Click += (_, _) => Close(BuildResult(confirmed: false));
+        _linkButton.Click += (_, _) => OpenLink();
         ActualThemeVariantChanged += (_, _) => ApplyThemeBrushes();
         ApplyThemeBrushes();
     }
@@ -56,14 +64,13 @@ public sealed partial class ConfirmDialog : Window
         string? optionText,
         bool optionChecked,
         string? optionDetail,
-        string? copyText)
+        string? copyText,
+        string? linkText = null,
+        string? linkUrl = null)
         : this()
     {
         Title = title;
-        var commands = ShellCommandLines.Split(message, copyText);
-        _messageText.Text = commands.Message;
-        _messageText.IsVisible = commands.Message.Length > 0;
-        PopulateCopyCommands(commands.Commands);
+        ApplyBody(message, copyText, linkText, linkUrl);
         _confirmButton.Content = confirmText;
         if (string.IsNullOrWhiteSpace(cancelText))
         {
@@ -87,6 +94,62 @@ public sealed partial class ConfirmDialog : Window
         }
 
         ApplyThemeBrushes();
+    }
+
+    private void ApplyBody(string message, string? copyText, string? linkText, string? linkUrl)
+    {
+        var commands = ShellCommandLines.Split(message, copyText);
+        _messageText.Text = commands.Message;
+        _messageText.IsVisible = commands.Message.Length > 0;
+        PopulateCopyCommands(commands.Commands);
+        var showLink = !string.IsNullOrWhiteSpace(linkText) && !string.IsNullOrWhiteSpace(linkUrl);
+        _linkUrl = showLink ? linkUrl!.Trim() : null;
+        _linkButton.Content = showLink ? linkText!.Trim() : null;
+        _linkButton.IsVisible = showLink;
+    }
+
+    private async Task ConfirmClickedAsync()
+    {
+        if (_stayUntilDone is null)
+        {
+            Close(BuildResult(confirmed: true));
+            return;
+        }
+
+        _confirmButton.IsEnabled = false;
+        try
+        {
+            var finished = await _stayUntilDone();
+            if (finished)
+            {
+                Close(BuildResult(confirmed: true));
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            ApplyBody(ex.Message, copyText: null, linkText: null, linkUrl: null);
+            ApplyThemeBrushes();
+        }
+
+        _confirmButton.IsEnabled = true;
+    }
+
+    private void OpenLink()
+    {
+        if (string.IsNullOrWhiteSpace(_linkUrl))
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(_linkUrl) { UseShellExecute = true });
+        }
+        catch (Exception)
+        {
+            // The dialog stays open. The address is the download section of dodalu.com.
+        }
     }
 
     private void PopulateCopyCommands(IReadOnlyList<string> commands)
@@ -164,6 +227,7 @@ public sealed partial class ConfirmDialog : Window
         Background = surface;
         _dialogRoot.Background = surface;
         _messageText.Foreground = MutedBrush();
+        _linkButton.Foreground = LinkBrush();
         var copyBackground = CopyPanelBrush();
         var copyForeground = MutedBrush();
         for (var i = 0; i < _copyRows.Count; i++)
@@ -199,6 +263,11 @@ public sealed partial class ConfirmDialog : Window
         return new SolidColorBrush(Color.Parse(IsDark ? "#1a2028" : "#f3f5f7"));
     }
 
+    private IBrush LinkBrush()
+    {
+        return new SolidColorBrush(Color.Parse(IsDark ? "#7eb6ff" : "#1a5fb4"));
+    }
+
     private async Task CopyCommandAsync(Button button, string command)
     {
         if (string.IsNullOrWhiteSpace(command))
@@ -229,7 +298,9 @@ public sealed partial class ConfirmDialog : Window
         DialogPlacementMode placement = DialogPlacementMode.NearLauncher,
         Control? launcher = null,
         PixelRect? launcherScreenBounds = null,
-        string? copyText = null)
+        string? copyText = null,
+        string? linkText = null,
+        string? linkUrl = null)
     {
         await ShowDetailedAsync(
             owner,
@@ -243,7 +314,48 @@ public sealed partial class ConfirmDialog : Window
             placement,
             launcher,
             launcherScreenBounds,
+            copyText,
+            linkText,
+            linkUrl);
+    }
+
+    public static async Task<bool> ShowUntilDoneAsync(
+        Window owner,
+        string title,
+        string message,
+        string doneText,
+        string? copyText,
+        Func<Task<ConfirmRefresh>> refresh,
+        PixelRect? launcherScreenBounds = null)
+    {
+        var dialog = new ConfirmDialog(
+            title,
+            message,
+            doneText,
+            cancelText: null,
+            optionText: null,
+            optionChecked: false,
+            optionDetail: null,
             copyText);
+        dialog._stayUntilDone = async () =>
+        {
+            var next = await refresh();
+            if (next.Done)
+            {
+                return true;
+            }
+
+            dialog.ApplyBody(next.Message, next.CopyText, linkText: null, linkUrl: null);
+            dialog.ApplyThemeBrushes();
+            return false;
+        };
+        var result = await DialogPlacementHelper.ShowAsync<ConfirmDialogResult?>(
+            dialog,
+            owner,
+            DialogPlacementMode.NearLauncher,
+            launcher: null,
+            launcherScreenBounds);
+        return result?.Confirmed == true;
     }
 
     public static async Task<bool> ShowAsync(
@@ -310,7 +422,9 @@ public sealed partial class ConfirmDialog : Window
         DialogPlacementMode placement,
         Control? launcher,
         PixelRect? launcherScreenBounds,
-        string? copyText = null)
+        string? copyText = null,
+        string? linkText = null,
+        string? linkUrl = null)
     {
         var dialog = new ConfirmDialog(
             title,
@@ -320,7 +434,9 @@ public sealed partial class ConfirmDialog : Window
             optionText,
             optionChecked,
             optionDetail,
-            copyText);
+            copyText,
+            linkText,
+            linkUrl);
         var result = await DialogPlacementHelper.ShowAsync<ConfirmDialogResult?>(
             dialog,
             owner,

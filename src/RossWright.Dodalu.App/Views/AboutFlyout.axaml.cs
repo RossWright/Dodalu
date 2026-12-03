@@ -652,6 +652,11 @@ public sealed partial class AboutFlyout : UserControl
             return;
         }
 
+        if (!await SnapAgentAccessPrompt.EnsureClientReadyAsync(owner, kind, launcherBounds))
+        {
+            return;
+        }
+
         CloseHostingPopup();
         var confirmed = await AgentSetupConfirmDialog.ShowAsync(
             owner,
