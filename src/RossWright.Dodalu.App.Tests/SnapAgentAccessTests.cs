@@ -30,8 +30,10 @@ public sealed class SnapAgentAccessTests
         var reinstall = prompt.Message.IndexOf("You can instead reinstall", StringComparison.Ordinal);
         Assert.True(appCenter >= 0 && reinstall > appCenter);
         Assert.DoesNotContain("Run each command", prompt.Message, StringComparison.Ordinal);
+        Assert.Equal(
+            "To continue to setup your AI apps to work with Dodalu, you need to run each command below in a terminal.",
+            prompt.CommandIntro);
         Assert.Equal(SnapAgentAccess.StoreCommandIntro, prompt.CommandIntro);
-        Assert.StartsWith("Run each command below", prompt.CommandIntro, StringComparison.Ordinal);
         Assert.Equal(SnapAgentAccess.DownloadLinkText, prompt.LinkText);
         Assert.Equal(SnapAgentAccess.DownloadSectionUrl, prompt.LinkUrl);
         Assert.Equal("https://dodalu.com/#download", prompt.LinkUrl);

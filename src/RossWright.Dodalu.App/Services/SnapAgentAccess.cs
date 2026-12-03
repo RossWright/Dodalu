@@ -34,7 +34,7 @@ public static class SnapAgentAccess
         + "Run the commands that are still listed, then choose Done.";
 
     public const string StoreCommandIntro =
-        "Run each command below in a terminal. Grants that are already connected are left out.";
+        "To continue to setup your AI apps to work with Dodalu, you need to run each command below in a terminal.";
 
     public const string SelectionStillMissingIntro =
         "Those grants are still not connected. Run each command below, then choose OK.";
