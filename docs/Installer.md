@@ -47,7 +47,8 @@ Tag-driven beta CI/CD and DNS: [CICD.md](CICD.md). IT deploy switches:
   The home and desktop plugs do not expose those paths. Opening Agents inside
   the snap shows a dialog with `sudo snap connect` lines for the plugs that
   are not connected yet, and a **Connect plugs** button opens that dialog
-  again. The plugs are `dot-cursor`, `cursor-local-bin`, `cursor-host-files`,
+  again. Each command line has a copy icon, including the registration
+  failure that tells the user to connect a plug. The plugs are `dot-cursor`, `cursor-local-bin`, `cursor-host-files`,
   `dot-codex`, `dot-config-code`, and `dot-config-claude`.
   `personal-files` and `system-files` need a store declaration before a
   published revision can install. `bin/dodalu-cursor-env` only sets the

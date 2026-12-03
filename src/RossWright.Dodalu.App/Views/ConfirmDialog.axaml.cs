@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
+using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -12,12 +13,16 @@ public sealed record ConfirmDialogResult(bool Confirmed, bool OptionChecked);
 
 public sealed partial class ConfirmDialog : Window
 {
+    private const string CopyIconData =
+        "M16 1 H4 C2.9 1 2 1.9 2 3 V14 H4 V3 H16 V1 Z M19 5 H8 C6.9 5 6 5.9 6 7 V20 C6 21.1 6.9 22 8 22 H19 C20.1 22 21 21.1 21 20 V7 C21 5.9 20.1 5 19 5 Z M19 20 H8 V7 H19 V20 Z";
+
     private readonly Border _dialogRoot;
     private readonly TextBlock _messageText;
-    private readonly Border _copyPanel;
-    private readonly TextBlock _copyCommandText;
-    private readonly Button _copyCommandButton;
-    private readonly global::Avalonia.Controls.Shapes.Path _copyCommandIcon;
+    private readonly StackPanel _copyCommands;
+    private readonly List<Border> _copyRows = [];
+    private readonly List<TextBlock> _copyCommandTexts = [];
+    private readonly List<Button> _copyCommandButtons = [];
+    private readonly List<global::Avalonia.Controls.Shapes.Path> _copyCommandIcons = [];
     private readonly StackPanel _optionPanel;
     private readonly CheckBox _optionCheckBox;
     private readonly TextBlock _optionDetailText;
@@ -30,10 +35,7 @@ public sealed partial class ConfirmDialog : Window
 
         _dialogRoot = this.FindControl<Border>("DialogRoot")!;
         _messageText = this.FindControl<TextBlock>("MessageText")!;
-        _copyPanel = this.FindControl<Border>("CopyPanel")!;
-        _copyCommandText = this.FindControl<TextBlock>("CopyCommandText")!;
-        _copyCommandButton = this.FindControl<Button>("CopyCommandButton")!;
-        _copyCommandIcon = this.FindControl<global::Avalonia.Controls.Shapes.Path>("CopyCommandIcon")!;
+        _copyCommands = this.FindControl<StackPanel>("CopyCommands")!;
         _optionPanel = this.FindControl<StackPanel>("OptionPanel")!;
         _optionCheckBox = this.FindControl<CheckBox>("OptionCheckBox")!;
         _optionDetailText = this.FindControl<TextBlock>("OptionDetailText")!;
@@ -42,7 +44,6 @@ public sealed partial class ConfirmDialog : Window
 
         _confirmButton.Click += (_, _) => Close(BuildResult(confirmed: true));
         _cancelButton.Click += (_, _) => Close(BuildResult(confirmed: false));
-        _copyCommandButton.Click += async (_, _) => await CopyCommandAsync();
         ActualThemeVariantChanged += (_, _) => ApplyThemeBrushes();
         ApplyThemeBrushes();
     }
@@ -59,12 +60,10 @@ public sealed partial class ConfirmDialog : Window
         : this()
     {
         Title = title;
-        _messageText.Text = message;
-        if (!string.IsNullOrWhiteSpace(copyText))
-        {
-            _copyCommandText.Text = copyText.Trim();
-            _copyPanel.IsVisible = true;
-        }
+        var commands = ShellCommandLines.Split(message, copyText);
+        _messageText.Text = commands.Message;
+        _messageText.IsVisible = commands.Message.Length > 0;
+        PopulateCopyCommands(commands.Commands);
         _confirmButton.Content = confirmText;
         if (string.IsNullOrWhiteSpace(cancelText))
         {
@@ -86,6 +85,67 @@ public sealed partial class ConfirmDialog : Window
                 _optionDetailText.IsVisible = true;
             }
         }
+
+        ApplyThemeBrushes();
+    }
+
+    private void PopulateCopyCommands(IReadOnlyList<string> commands)
+    {
+        _copyCommands.Children.Clear();
+        _copyRows.Clear();
+        _copyCommandTexts.Clear();
+        _copyCommandButtons.Clear();
+        _copyCommandIcons.Clear();
+        _copyCommands.IsVisible = commands.Count > 0;
+
+        foreach (var command in commands)
+        {
+            var commandText = new TextBlock
+            {
+                Text = command,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = 12,
+                FontFamily = new FontFamily("Cascadia Mono, Consolas, Courier New, monospace")
+            };
+            var icon = new global::Avalonia.Controls.Shapes.Path
+            {
+                Width = 16,
+                Height = 16,
+                Stretch = Stretch.Uniform,
+                Data = Geometry.Parse(CopyIconData)
+            };
+            var button = new Button
+            {
+                Width = 28,
+                Height = 28,
+                MinWidth = 28,
+                Padding = new Thickness(0),
+                Margin = new Thickness(8, 0, 0, 0),
+                Content = icon
+            };
+            ToolTip.SetTip(button, "Copy command");
+            button.Click += async (_, _) => await CopyCommandAsync(button, command);
+
+            var row = new Grid
+            {
+                ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+                Children = { commandText, button }
+            };
+            Grid.SetColumn(button, 1);
+
+            var panel = new Border
+            {
+                Padding = new Thickness(10, 8),
+                CornerRadius = new CornerRadius(8),
+                Child = row
+            };
+            _copyCommands.Children.Add(panel);
+            _copyRows.Add(panel);
+            _copyCommandTexts.Add(commandText);
+            _copyCommandButtons.Add(button);
+            _copyCommandIcons.Add(icon);
+        }
     }
 
     private void InitializeComponent()
@@ -104,9 +164,15 @@ public sealed partial class ConfirmDialog : Window
         Background = surface;
         _dialogRoot.Background = surface;
         _messageText.Foreground = MutedBrush();
-        _copyPanel.Background = CopyPanelBrush();
-        _copyCommandText.Foreground = MutedBrush();
-        _copyCommandIcon.Fill = MutedBrush();
+        var copyBackground = CopyPanelBrush();
+        var copyForeground = MutedBrush();
+        for (var i = 0; i < _copyRows.Count; i++)
+        {
+            _copyRows[i].Background = copyBackground;
+            _copyCommandTexts[i].Foreground = copyForeground;
+            _copyCommandIcons[i].Fill = copyForeground;
+        }
+
         _optionCheckBox.Foreground = MutedBrush();
         _optionDetailText.Foreground = DetailBrush();
     }
@@ -133,10 +199,9 @@ public sealed partial class ConfirmDialog : Window
         return new SolidColorBrush(Color.Parse(IsDark ? "#1a2028" : "#f3f5f7"));
     }
 
-    private async Task CopyCommandAsync()
+    private async Task CopyCommandAsync(Button button, string command)
     {
-        var text = _copyCommandText.Text;
-        if (string.IsNullOrWhiteSpace(text))
+        if (string.IsNullOrWhiteSpace(command))
         {
             return;
         }
@@ -147,8 +212,13 @@ public sealed partial class ConfirmDialog : Window
             return;
         }
 
-        await clipboard.SetTextAsync(text);
-        ToolTip.SetTip(_copyCommandButton, "Copied");
+        await clipboard.SetTextAsync(command);
+        foreach (var other in _copyCommandButtons)
+        {
+            ToolTip.SetTip(other, "Copy command");
+        }
+
+        ToolTip.SetTip(button, "Copied");
     }
 
     public static async Task ShowMessageAsync(

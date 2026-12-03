@@ -93,7 +93,8 @@ Card #00042 (content/look/shell split) is implemented: `dodalu.json` (content)
   (strict; updates via snapd, not Velopack). Agent detection uses
   `SNAP_REAL_HOME`. Agents shows `snap connect` lines for plugs that are
   not connected (`dot-cursor`, `cursor-local-bin`, `cursor-host-files`,
-  `dot-codex`, `dot-config-code`, `dot-config-claude`). See
+  `dot-codex`, `dot-config-code`, `dot-config-claude`). Any dialog that
+  shows a shell command puts a copy icon beside each line. See
   [Installer.md](Installer.md).
 - Product versioning: `year.major.minor` + train (`2026.0.0-19.0` alpha,
   `2026.0.0-19` beta, `2026.0.0` stable). Last public hyphen-beta is
