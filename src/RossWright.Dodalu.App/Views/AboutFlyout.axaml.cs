@@ -58,7 +58,6 @@ public sealed partial class AboutFlyout : UserControl
     private readonly TextBlock _whenUpdateHint;
     private readonly BoardTemplateStore _templates = new();
     private readonly Dictionary<McpClientKind, ClientRowControls> _clientRows = new();
-    private bool _snapPromptOffered;
     private readonly bool _embedded;
     private bool _suppressThemePersist;
     private bool _suppressWhenUpdatePersist;
@@ -132,7 +131,6 @@ public sealed partial class AboutFlyout : UserControl
         _whenUpdateBox.SelectionChanged += async (_, _) => await WhenUpdatePreferenceChangedAsync();
         this.FindControl<Button>("TestMcpServerButton")!.Click += async (_, _) => await TestMcpAsync();
         this.FindControl<Button>("RefreshMcpStatusButton")!.Click += async (_, _) => await RefreshMcpStatusAsync();
-        this.FindControl<Button>("SnapPlugsButton")!.Click += async (_, _) => await OfferSnapPlugsAsync(automatic: false);
         _themeModeBox.SelectionChanged += async (_, _) => await ThemeSelectionChangedAsync();
 
         ActualThemeVariantChanged += (_, _) =>
@@ -152,7 +150,6 @@ public sealed partial class AboutFlyout : UserControl
         if (machineAgents)
         {
             BuildClientTable();
-            Loaded += async (_, _) => await OfferSnapPlugsAsync(automatic: true);
             _ = RefreshMcpStatusAsync();
         }
     }
@@ -561,8 +558,6 @@ public sealed partial class AboutFlyout : UserControl
 
             ApplyClientRow(row, ClassifyClientStatus(status));
         }
-
-        UpdateSnapPlugsButton(SnapAgentAccessPrompt.CurrentPrompt());
     }
 
     private static ClientUiStatus ClassifyClientStatus(McpClientStatus status)
@@ -570,6 +565,15 @@ public sealed partial class AboutFlyout : UserControl
         if (!status.IsDetected)
         {
             return ClientUiStatus.NotDetected;
+        }
+
+        if (SnapAgentAccess.ClientIsBlocked(
+                status.IsDetected,
+                status.Kind,
+                SnapPlug.IsConnected,
+                SnapUserHome.IsInsideSnap()))
+        {
+            return ClientUiStatus.Blocked;
         }
 
         if (status.IsInstalled && !status.IsStale)
@@ -592,8 +596,17 @@ public sealed partial class AboutFlyout : UserControl
         {
             ClientUiStatus.Ready => "Ready",
             ClientUiStatus.NotSetup => "Not Setup",
+            ClientUiStatus.Blocked => "Blocked",
             _ => "Not Detected"
         };
+
+        if (uiStatus == ClientUiStatus.Blocked)
+        {
+            var unblock = CreateActionButton("Unblock");
+            unblock.Click += async (_, _) => await UnblockClientAsync(row.Kind, unblock);
+            row.ActionHost.Content = unblock;
+            return;
+        }
 
         if (uiStatus == ClientUiStatus.Ready)
         {
@@ -623,6 +636,25 @@ public sealed partial class AboutFlyout : UserControl
             HorizontalAlignment = HorizontalAlignment.Left,
             HorizontalContentAlignment = HorizontalAlignment.Center
         };
+
+    private async Task UnblockClientAsync(McpClientKind kind, Button actionButton)
+    {
+        var owner = ResolveOwnerWindow();
+        if (owner is null)
+        {
+            return;
+        }
+
+        if (!await SnapAgentAccessPrompt.EnsureSelectionReadyAsync(
+                owner,
+                [kind],
+                DialogPlacementHelper.CaptureLauncherBounds(actionButton)))
+        {
+            return;
+        }
+
+        await RefreshMcpStatusAsync();
+    }
 
     private async Task SetupClientAsync(McpClientKind kind, Button actionButton)
     {
@@ -745,46 +777,6 @@ public sealed partial class AboutFlyout : UserControl
         }
 
         await ShowOwnedMessageAsync("MCP test failed", probe.Detail);
-    }
-
-    private void UpdateSnapPlugsButton(SnapAgentPrompt? prompt)
-    {
-        var button = this.FindControl<Button>("SnapPlugsButton");
-        if (button is not null)
-        {
-            button.IsVisible = prompt is not null;
-        }
-    }
-
-    private async Task OfferSnapPlugsAsync(bool automatic)
-    {
-        SnapAgentPrompt? prompt;
-        try
-        {
-            prompt = SnapAgentAccessPrompt.CurrentPrompt();
-        }
-        catch (Exception)
-        {
-            return;
-        }
-
-        UpdateSnapPlugsButton(prompt);
-        if (prompt is null || (automatic && _snapPromptOffered))
-        {
-            return;
-        }
-
-        var owner = ResolveOwnerWindow();
-        if (owner is null)
-        {
-            return;
-        }
-
-        _snapPromptOffered = true;
-        await SnapAgentAccessPrompt.ShowAsync(
-            owner,
-            prompt,
-            DialogPlacementHelper.CaptureLauncherBounds(this));
     }
 
     private async Task ShowOwnedMessageAsync(
@@ -965,6 +957,7 @@ public sealed partial class AboutFlyout : UserControl
     private enum ClientUiStatus
     {
         NotDetected,
+        Blocked,
         NotSetup,
         Ready
     }

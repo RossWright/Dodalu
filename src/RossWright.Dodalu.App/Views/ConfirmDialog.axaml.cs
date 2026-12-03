@@ -455,13 +455,14 @@ public sealed partial class ConfirmDialog : Window
         string? linkText = null,
         string? linkUrl = null,
         string? commandIntro = null,
-        bool plainTitleBar = false)
+        bool plainTitleBar = false,
+        string? dismissText = null)
     {
         var dialog = new ConfirmDialog(
             title,
             message,
             doneText,
-            cancelText: null,
+            cancelText: dismissText,
             optionText: null,
             optionChecked: false,
             optionDetail: null,

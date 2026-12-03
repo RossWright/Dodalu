@@ -9,14 +9,14 @@ public sealed class ShellCommandLinesTests
     [Fact]
     public void Registration_denial_lifts_the_connect_command_beside_the_copy_icon()
     {
-        var message = SnapAgentAccess.WriteDeniedMessage(SnapAgentAccess.DotConfigCode, "dodalu");
+        var message = SnapAgentAccess.WriteDeniedMessage(SnapAgentAccess.DotConfigCopilot, "dodalu");
 
         var split = ShellCommandLines.Split(message, copyText: null);
 
         Assert.Equal(
-            "This Snap cannot update that client's config until the dot-config-code plug is connected. Run this, then try again:",
+            "This Snap cannot update that client's config until the dot-config-copilot plug is connected. Run this, then try again:",
             split.Message);
-        Assert.Equal(["sudo snap connect dodalu:dot-config-code"], split.Commands);
+        Assert.Equal(["sudo snap connect dodalu:dot-config-copilot"], split.Commands);
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public sealed class ShellCommandLinesTests
                 "sudo snap connect dodalu:cursor-local-bin",
                 "sudo snap connect dodalu:cursor-host-files",
                 "sudo snap connect dodalu:dot-codex",
-                "sudo snap connect dodalu:dot-config-code",
+                "sudo snap connect dodalu:dot-config-copilot",
                 "sudo snap connect dodalu:dot-config-claude"
             ],
             split.Commands);

@@ -147,7 +147,7 @@ public sealed class CopilotMcpClientAdapter : IMcpClientAdapter
     }
 
     public Task InstallAsync(string command) =>
-        SnapAgentAccess.WriteAsync(SnapAgentAccess.DotConfigCode, async () =>
+        SnapAgentAccess.WriteAsync(SnapAgentAccess.DotConfigCopilot, async () =>
         {
             Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
             var root = await McpJsonRegistration.LoadObjectAsync(ConfigPath);

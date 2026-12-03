@@ -18,7 +18,7 @@ public sealed class SnapAgentAccessTests
                 "sudo snap connect dodalu:cursor-local-bin",
                 "sudo snap connect dodalu:cursor-host-files",
                 "sudo snap connect dodalu:dot-codex",
-                "sudo snap connect dodalu:dot-config-code",
+                "sudo snap connect dodalu:dot-config-copilot",
                 "sudo snap connect dodalu:dot-config-claude"
             ]),
             prompt.CopyText);
@@ -51,7 +51,7 @@ public sealed class SnapAgentAccessTests
         Assert.DoesNotContain("dodalu:cursor-local-bin", prompt.CopyText, StringComparison.Ordinal);
         Assert.Contains("sudo snap connect dodalu:cursor-host-files", prompt.CopyText, StringComparison.Ordinal);
         Assert.Contains("sudo snap connect dodalu:dot-codex", prompt.CopyText, StringComparison.Ordinal);
-        Assert.Contains("sudo snap connect dodalu:dot-config-code", prompt.CopyText, StringComparison.Ordinal);
+        Assert.Contains("sudo snap connect dodalu:dot-config-copilot", prompt.CopyText, StringComparison.Ordinal);
         Assert.Contains("sudo snap connect dodalu:dot-config-claude", prompt.CopyText, StringComparison.Ordinal);
     }
 
@@ -118,7 +118,7 @@ public sealed class SnapAgentAccessTests
         Assert.Contains("integrate with Cursor", prompt.Message, StringComparison.Ordinal);
         Assert.Null(prompt.LinkUrl);
         Assert.DoesNotContain("dot-codex", prompt.CopyText, StringComparison.Ordinal);
-        Assert.DoesNotContain("dot-config-code", prompt.CopyText, StringComparison.Ordinal);
+        Assert.DoesNotContain("dot-config-copilot", prompt.CopyText, StringComparison.Ordinal);
         Assert.DoesNotContain("dot-config-claude", prompt.CopyText, StringComparison.Ordinal);
     }
 
@@ -156,7 +156,7 @@ public sealed class SnapAgentAccessTests
     }
 
     [Fact]
-    public void Copilot_setup_is_only_dot_config_code()
+    public void Copilot_setup_is_only_dot_config_copilot()
     {
         var prompt = SnapAgentAccess.BuildClientPrompt(
             McpClientKind.Copilot,
@@ -164,7 +164,7 @@ public sealed class SnapAgentAccessTests
             "dodalu",
             insideSnap: true);
 
-        Assert.Equal("sudo snap connect dodalu:dot-config-code", prompt!.CopyText);
+        Assert.Equal("sudo snap connect dodalu:dot-config-copilot", prompt!.CopyText);
         Assert.Contains("integrate with Copilot / VS Code", prompt.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("dot-config-claude", prompt.CopyText, StringComparison.Ordinal);
     }
@@ -180,7 +180,7 @@ public sealed class SnapAgentAccessTests
 
         Assert.Equal("sudo snap connect dodalu:dot-config-claude", prompt!.CopyText);
         Assert.Contains("integrate with Claude Desktop", prompt.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain("dot-config-code", prompt.CopyText, StringComparison.Ordinal);
+        Assert.DoesNotContain("dot-config-copilot", prompt.CopyText, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -200,16 +200,16 @@ public sealed class SnapAgentAccessTests
             insideSnap: true));
         Assert.True(SnapAgentAccess.ClientIsReady(
             McpClientKind.Copilot,
-            name => name == SnapAgentAccess.DotConfigCode,
+            name => name == SnapAgentAccess.DotConfigCopilot,
             insideSnap: true));
         Assert.Null(SnapAgentAccess.BuildClientPrompt(
             McpClientKind.Copilot,
-            name => name == SnapAgentAccess.DotConfigCode,
+            name => name == SnapAgentAccess.DotConfigCopilot,
             "dodalu",
             insideSnap: true));
         Assert.False(SnapAgentAccess.ClientIsReady(
             McpClientKind.Claude,
-            name => name == SnapAgentAccess.DotConfigCode,
+            name => name == SnapAgentAccess.DotConfigCopilot,
             insideSnap: true));
     }
 
@@ -229,7 +229,7 @@ public sealed class SnapAgentAccessTests
                 "sudo snap connect dodalu:dot-cursor",
                 "sudo snap connect dodalu:cursor-local-bin",
                 "sudo snap connect dodalu:cursor-host-files",
-                "sudo snap connect dodalu:dot-config-code"
+                "sudo snap connect dodalu:dot-config-copilot"
             ]),
             prompt!.CopyText);
         Assert.DoesNotContain("dot-codex", prompt.CopyText, StringComparison.Ordinal);
@@ -247,7 +247,7 @@ public sealed class SnapAgentAccessTests
             name => name is SnapAgentAccess.DotCursor
                 or SnapAgentAccess.CursorLocalBin
                 or SnapAgentAccess.CursorHostFiles
-                or SnapAgentAccess.DotConfigCode,
+                or SnapAgentAccess.DotConfigCopilot,
             "dodalu",
             insideSnap: true));
         Assert.True(SnapAgentAccess.SelectionIsReady(
@@ -255,11 +255,11 @@ public sealed class SnapAgentAccessTests
             name => name is SnapAgentAccess.DotCursor
                 or SnapAgentAccess.CursorLocalBin
                 or SnapAgentAccess.CursorHostFiles
-                or SnapAgentAccess.DotConfigCode,
+                or SnapAgentAccess.DotConfigCopilot,
             insideSnap: true));
         Assert.False(SnapAgentAccess.SelectionIsReady(
             [McpClientKind.Cursor, McpClientKind.Copilot],
-            name => name == SnapAgentAccess.DotConfigCode,
+            name => name == SnapAgentAccess.DotConfigCopilot,
             insideSnap: true));
         Assert.Null(SnapAgentAccess.BuildSelectionPrompt(
             [McpClientKind.Cursor],
@@ -281,8 +281,33 @@ public sealed class SnapAgentAccessTests
         Assert.DoesNotContain("dodalu:dot-cursor", prompt!.CopyText, StringComparison.Ordinal);
         Assert.Contains("sudo snap connect dodalu:cursor-local-bin", prompt.CopyText, StringComparison.Ordinal);
         Assert.Contains("sudo snap connect dodalu:cursor-host-files", prompt.CopyText, StringComparison.Ordinal);
-        Assert.Contains("sudo snap connect dodalu:dot-config-code", prompt.CopyText, StringComparison.Ordinal);
+        Assert.Contains("sudo snap connect dodalu:dot-config-copilot", prompt.CopyText, StringComparison.Ordinal);
         Assert.DoesNotContain("dot-codex", prompt.CopyText, StringComparison.Ordinal);
         Assert.DoesNotContain("dot-config-claude", prompt.CopyText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Detected_client_with_a_missing_plug_is_blocked()
+    {
+        Assert.True(SnapAgentAccess.ClientIsBlocked(
+            isDetected: true,
+            McpClientKind.Copilot,
+            _ => false,
+            insideSnap: true));
+        Assert.False(SnapAgentAccess.ClientIsBlocked(
+            isDetected: false,
+            McpClientKind.Copilot,
+            _ => false,
+            insideSnap: true));
+        Assert.False(SnapAgentAccess.ClientIsBlocked(
+            isDetected: true,
+            McpClientKind.Copilot,
+            name => name == SnapAgentAccess.DotConfigCopilot,
+            insideSnap: true));
+        Assert.False(SnapAgentAccess.ClientIsBlocked(
+            isDetected: true,
+            McpClientKind.Copilot,
+            _ => false,
+            insideSnap: false));
     }
 }

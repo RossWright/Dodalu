@@ -6,47 +6,18 @@ using RossWright.Dodalu.Core;
 namespace RossWright.Dodalu.App.Views;
 
 /// <summary>
-/// Snap-only prompts for agent plugs. The Agents menu explains the Snap Store
-/// grants. Setup on one client lists only the commands that client still needs,
-/// and Done checks <c>snapctl is-connected</c> again before registration continues.
+/// Snap-only prompts for agent plugs. Connect to AI apps lists the grants still
+/// missing. OK checks <c>snapctl is-connected</c> again. Maybe Later and the
+/// close icon leave without registering.
 /// </summary>
 public static class SnapAgentAccessPrompt
 {
-    public static SnapAgentPrompt? CurrentPrompt()
-    {
-        if (!SnapUserHome.IsInsideSnap())
-        {
-            return null;
-        }
-
-        return SnapAgentAccess.BuildPrompt(
-            SnapPlug.IsConnected,
-            Environment.GetEnvironmentVariable("SNAP_NAME"));
-    }
-
-    public static async Task ShowAsync(
-        Window owner,
-        SnapAgentPrompt prompt,
-        PixelRect? launcherScreenBounds = null)
-    {
-        await ConfirmDialog.ShowMessageAsync(
-            owner,
-            "Connect to AI apps",
-            prompt.Message,
-            "OK",
-            launcherScreenBounds: launcherScreenBounds,
-            copyText: prompt.CopyText,
-            linkText: prompt.LinkText,
-            linkUrl: prompt.LinkUrl,
-            commandIntro: prompt.CommandIntro,
-            plainTitleBar: true);
-    }
-
     /// <summary>
     /// Gate for the welcome "Set up Dodalu MCP" Install button. Outside a snap, or when
     /// every plug for the selected clients is already connected, returns true so setup
-    /// continues. Otherwise shows Connect to AI apps for that selection only. OK stays
-    /// on the dialog until those plugs are connected.
+    /// continues. Otherwise shows Connect to AI apps for that selection only. OK
+    /// rechecks and continues only when those plugs are connected. Maybe Later
+    /// and the close icon leave without registering.
     /// </summary>
     public static async Task<bool> EnsureSelectionReadyAsync(
         Window owner,
@@ -99,7 +70,8 @@ public static class SnapAgentAccessPrompt
             prompt.LinkText,
             prompt.LinkUrl,
             prompt.CommandIntro,
-            plainTitleBar: true);
+            plainTitleBar: true,
+            dismissText: "Maybe Later");
     }
 
     /// <summary>

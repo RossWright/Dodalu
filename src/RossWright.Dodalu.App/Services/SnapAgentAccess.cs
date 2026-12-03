@@ -12,7 +12,7 @@ public static class SnapAgentAccess
     public const string CursorLocalBin = "cursor-local-bin";
     public const string CursorHostFiles = "cursor-host-files";
     public const string DotCodex = "dot-codex";
-    public const string DotConfigCode = "dot-config-code";
+    public const string DotConfigCopilot = "dot-config-copilot";
     public const string DotConfigClaude = "dot-config-claude";
 
     public static IReadOnlyList<SnapAgentPlug> Plugs { get; } =
@@ -21,7 +21,7 @@ public static class SnapAgentAccess
         new(CursorLocalBin, "Cursor", "read ~/.local/bin/cursor and cursor-agent"),
         new(CursorHostFiles, "Cursor", "read the host Cursor binary"),
         new(DotCodex, "Codex", "read and write ~/.codex"),
-        new(DotConfigCode, "Copilot / VS Code", "read and write ~/.config/Code"),
+        new(DotConfigCopilot, "Copilot / VS Code", "read and write ~/.config/Code"),
         new(DotConfigClaude, "Claude Desktop", "read and write ~/.config/Claude")
     ];
 
@@ -52,7 +52,7 @@ public static class SnapAgentAccess
     {
         McpClientKind.Cursor => [DotCursor, CursorLocalBin, CursorHostFiles],
         McpClientKind.Codex => [DotCodex],
-        McpClientKind.Copilot => [DotConfigCode],
+        McpClientKind.Copilot => [DotConfigCopilot],
         McpClientKind.Claude => [DotConfigClaude],
         _ => []
     };
@@ -86,6 +86,19 @@ public static class SnapAgentAccess
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// A detected client inside a snap whose plugs are not all connected.
+    /// Undetected clients stay "Not Detected". Outside a snap this is false.
+    /// </summary>
+    public static bool ClientIsBlocked(
+        bool isDetected,
+        McpClientKind kind,
+        Func<string, bool> isConnected,
+        bool insideSnap)
+    {
+        return isDetected && !ClientIsReady(kind, isConnected, insideSnap);
     }
 
     public static SnapAgentPrompt? BuildPrompt(Func<string, bool> isConnected, string? snapName)

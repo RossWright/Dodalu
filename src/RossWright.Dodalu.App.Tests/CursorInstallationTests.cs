@@ -152,13 +152,14 @@ public sealed class CursorInstallationTests
         Assert.Contains("/var/lib/snapd/hostfs/opt/Cursor", yaml, StringComparison.Ordinal);
         Assert.Contains("/snap/bin/cursor", yaml, StringComparison.Ordinal);
         Assert.Contains("dot-codex:", yaml, StringComparison.Ordinal);
-        Assert.Contains("dot-config-code:", yaml, StringComparison.Ordinal);
+        Assert.Contains("dot-config-copilot:", yaml, StringComparison.Ordinal);
         Assert.Contains("dot-config-claude:", yaml, StringComparison.Ordinal);
         Assert.Contains("$HOME/.codex", yaml, StringComparison.Ordinal);
         Assert.Contains("$HOME/.config/Code", yaml, StringComparison.Ordinal);
         Assert.Contains("$HOME/.config/Claude", yaml, StringComparison.Ordinal);
         Assert.Contains("- dot-codex", yaml, StringComparison.Ordinal);
-        Assert.Contains("- dot-config-code", yaml, StringComparison.Ordinal);
+        Assert.Contains("- dot-config-copilot", yaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("dot-config-code", yaml, StringComparison.Ordinal);
         Assert.Contains("- dot-config-claude", yaml, StringComparison.Ordinal);
     }
 

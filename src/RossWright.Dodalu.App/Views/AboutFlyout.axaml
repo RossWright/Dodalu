@@ -143,12 +143,6 @@
           </Border>
           <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
             <Button
-                x:Name="SnapPlugsButton"
-                Content="Connect plugs"
-                MinWidth="120"
-                HorizontalContentAlignment="Center"
-                IsVisible="False" />
-            <Button
                 x:Name="TestMcpServerButton"
                 Content="Test MCP"
                 MinWidth="100"

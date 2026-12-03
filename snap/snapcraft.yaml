@@ -65,7 +65,7 @@ plugs:
     interface: personal-files
     write:
       - $HOME/.codex
-  dot-config-code:
+  dot-config-copilot:
     interface: personal-files
     write:
       - $HOME/.config/Code
@@ -101,7 +101,7 @@ apps:
       - cursor-local-bin
       - cursor-host-files
       - dot-codex
-      - dot-config-code
+      - dot-config-copilot
       - dot-config-claude
     environment:
       DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "0"

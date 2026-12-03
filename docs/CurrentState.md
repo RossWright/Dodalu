@@ -93,11 +93,14 @@ Card #00042 (content/look/shell split) is implemented: `dodalu.json` (content)
   (strict; updates via snapd, not Velopack). Agent detection uses
   `SNAP_REAL_HOME`. The Agents menu explains Snap Store grants, links to
   `https://dodalu.com/#download`, and lists unconnected `snap connect`
-  lines. Set up Dodalu MCP Install uses that dialog for the checked
-  clients only. Setup on a client shows only that client's missing plugs and
-  rechecks before writing its config. Cursor: `dot-cursor`,
-  `cursor-local-bin`, `cursor-host-files`. Codex: `dot-codex`. Copilot:
-  `dot-config-code`. Claude: `dot-config-claude`. Any dialog that shows a
+  lines. Set up Dodalu MCP is dismissed first; Install then uses that
+  dialog for the checked clients only. **Maybe Later** and the close icon
+  leave without registering. **OK** rechecks and continues only when the
+  needed plugs are connected. A detected client with a missing plug shows
+  **Blocked** and **Unblock** on that row. Unblock opens the dialog for
+  that client only. Cursor: `dot-cursor`, `cursor-local-bin`,
+  `cursor-host-files`. Codex: `dot-codex`. Copilot: `dot-config-copilot`
+  (`$HOME/.config/Code`). Claude: `dot-config-claude`. Any dialog that shows a
   shell command puts a copy icon beside each line. See
   [Installer.md](Installer.md).
 - Product versioning: `year.major.minor` + train (`2026.0.0-19.0` alpha,
