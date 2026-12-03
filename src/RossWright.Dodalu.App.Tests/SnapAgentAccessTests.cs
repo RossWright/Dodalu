@@ -26,6 +26,12 @@ public sealed class SnapAgentAccessTests
         Assert.Contains("Ubuntu App Center", prompt.Message, StringComparison.Ordinal);
         Assert.Contains("AppImage", prompt.Message, StringComparison.Ordinal);
         Assert.Contains("deb package", prompt.Message, StringComparison.Ordinal);
+        var appCenter = prompt.Message.IndexOf("Ubuntu App Center", StringComparison.Ordinal);
+        var reinstall = prompt.Message.IndexOf("You can instead reinstall", StringComparison.Ordinal);
+        Assert.True(appCenter >= 0 && reinstall > appCenter);
+        Assert.DoesNotContain("Run each command", prompt.Message, StringComparison.Ordinal);
+        Assert.Equal(SnapAgentAccess.StoreCommandIntro, prompt.CommandIntro);
+        Assert.StartsWith("Run each command below", prompt.CommandIntro, StringComparison.Ordinal);
         Assert.Equal(SnapAgentAccess.DownloadLinkText, prompt.LinkText);
         Assert.Equal(SnapAgentAccess.DownloadSectionUrl, prompt.LinkUrl);
         Assert.Equal("https://dodalu.com/#download", prompt.LinkUrl);
@@ -203,5 +209,78 @@ public sealed class SnapAgentAccessTests
             McpClientKind.Claude,
             name => name == SnapAgentAccess.DotConfigCode,
             insideSnap: true));
+    }
+
+    [Fact]
+    public void Setup_install_lists_the_union_of_the_selected_clients_only()
+    {
+        var prompt = SnapAgentAccess.BuildSelectionPrompt(
+            [McpClientKind.Copilot, McpClientKind.Cursor],
+            _ => false,
+            "dodalu",
+            insideSnap: true);
+
+        Assert.NotNull(prompt);
+        Assert.Equal(
+            string.Join(Environment.NewLine,
+            [
+                "sudo snap connect dodalu:dot-cursor",
+                "sudo snap connect dodalu:cursor-local-bin",
+                "sudo snap connect dodalu:cursor-host-files",
+                "sudo snap connect dodalu:dot-config-code"
+            ]),
+            prompt!.CopyText);
+        Assert.DoesNotContain("dot-codex", prompt.CopyText, StringComparison.Ordinal);
+        Assert.DoesNotContain("dot-config-claude", prompt.CopyText, StringComparison.Ordinal);
+        Assert.Contains("Ubuntu App Center", prompt.Message, StringComparison.Ordinal);
+        Assert.Equal("https://dodalu.com/#download", prompt.LinkUrl);
+        Assert.Equal(SnapAgentAccess.StoreCommandIntro, prompt.CommandIntro);
+    }
+
+    [Fact]
+    public void Setup_install_skips_the_grant_dialog_when_the_selection_is_already_connected()
+    {
+        Assert.Null(SnapAgentAccess.BuildSelectionPrompt(
+            [McpClientKind.Cursor, McpClientKind.Copilot],
+            name => name is SnapAgentAccess.DotCursor
+                or SnapAgentAccess.CursorLocalBin
+                or SnapAgentAccess.CursorHostFiles
+                or SnapAgentAccess.DotConfigCode,
+            "dodalu",
+            insideSnap: true));
+        Assert.True(SnapAgentAccess.SelectionIsReady(
+            [McpClientKind.Cursor, McpClientKind.Copilot],
+            name => name is SnapAgentAccess.DotCursor
+                or SnapAgentAccess.CursorLocalBin
+                or SnapAgentAccess.CursorHostFiles
+                or SnapAgentAccess.DotConfigCode,
+            insideSnap: true));
+        Assert.False(SnapAgentAccess.SelectionIsReady(
+            [McpClientKind.Cursor, McpClientKind.Copilot],
+            name => name == SnapAgentAccess.DotConfigCode,
+            insideSnap: true));
+        Assert.Null(SnapAgentAccess.BuildSelectionPrompt(
+            [McpClientKind.Cursor],
+            _ => false,
+            "dodalu",
+            insideSnap: false));
+    }
+
+    [Fact]
+    public void Setup_install_drops_a_plug_that_is_already_connected()
+    {
+        var prompt = SnapAgentAccess.BuildSelectionPrompt(
+            [McpClientKind.Cursor, McpClientKind.Copilot],
+            name => name == SnapAgentAccess.DotCursor,
+            "dodalu",
+            insideSnap: true);
+
+        Assert.NotNull(prompt);
+        Assert.DoesNotContain("dodalu:dot-cursor", prompt!.CopyText, StringComparison.Ordinal);
+        Assert.Contains("sudo snap connect dodalu:cursor-local-bin", prompt.CopyText, StringComparison.Ordinal);
+        Assert.Contains("sudo snap connect dodalu:cursor-host-files", prompt.CopyText, StringComparison.Ordinal);
+        Assert.Contains("sudo snap connect dodalu:dot-config-code", prompt.CopyText, StringComparison.Ordinal);
+        Assert.DoesNotContain("dot-codex", prompt.CopyText, StringComparison.Ordinal);
+        Assert.DoesNotContain("dot-config-claude", prompt.CopyText, StringComparison.Ordinal);
     }
 }

@@ -5945,12 +5945,20 @@ public sealed partial class MainWindow : Window
         welcome.McpSetupDismissed += (_, _) => _mcpSetupDismissedThisSession = true;
         welcome.McpSetupInstallRequested += async (_, selected) =>
         {
-            _mcpSetupDismissedThisSession = true;
-            welcome.HideMcpSetup();
             if (selected.Count == 0)
+            {
+                _mcpSetupDismissedThisSession = true;
+                welcome.HideMcpSetup();
+                return;
+            }
+
+            if (!await SnapAgentAccessPrompt.EnsureSelectionReadyAsync(this, selected))
             {
                 return;
             }
+
+            _mcpSetupDismissedThisSession = true;
+            welcome.HideMcpSetup();
 
             try
             {

@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Input.Platform;
+using Avalonia.VisualTree;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
@@ -12,7 +14,13 @@ namespace RossWright.Dodalu.App.Views;
 
 public sealed record ConfirmDialogResult(bool Confirmed, bool OptionChecked);
 
-public sealed record ConfirmRefresh(bool Done, string Message, string? CopyText);
+public sealed record ConfirmRefresh(
+    bool Done,
+    string Message,
+    string? CopyText,
+    string? LinkText = null,
+    string? LinkUrl = null,
+    string? CommandIntro = null);
 
 public sealed partial class ConfirmDialog : Window
 {
@@ -21,8 +29,13 @@ public sealed partial class ConfirmDialog : Window
 
     private readonly Border _dialogRoot;
     private readonly TextBlock _messageText;
+    private readonly TextBlock _commandIntroText;
     private readonly HyperlinkButton _linkButton;
     private readonly StackPanel _copyCommands;
+    private readonly ScrollViewer _bodyScroll;
+    private readonly Border _titleBar;
+    private readonly TextBlock _titleText;
+    private readonly Button _titleCloseButton;
     private string? _linkUrl;
     private Func<Task<bool>>? _stayUntilDone;
     private readonly List<Border> _copyRows = [];
@@ -41,8 +54,13 @@ public sealed partial class ConfirmDialog : Window
 
         _dialogRoot = this.FindControl<Border>("DialogRoot")!;
         _messageText = this.FindControl<TextBlock>("MessageText")!;
+        _commandIntroText = this.FindControl<TextBlock>("CommandIntroText")!;
         _linkButton = this.FindControl<HyperlinkButton>("LinkButton")!;
         _copyCommands = this.FindControl<StackPanel>("CopyCommands")!;
+        _bodyScroll = this.FindControl<ScrollViewer>("BodyScroll")!;
+        _titleBar = this.FindControl<Border>("TitleBar")!;
+        _titleText = this.FindControl<TextBlock>("TitleText")!;
+        _titleCloseButton = this.FindControl<Button>("TitleCloseButton")!;
         _optionPanel = this.FindControl<StackPanel>("OptionPanel")!;
         _optionCheckBox = this.FindControl<CheckBox>("OptionCheckBox")!;
         _optionDetailText = this.FindControl<TextBlock>("OptionDetailText")!;
@@ -51,9 +69,56 @@ public sealed partial class ConfirmDialog : Window
 
         _confirmButton.Click += async (_, _) => await ConfirmClickedAsync();
         _cancelButton.Click += (_, _) => Close(BuildResult(confirmed: false));
+        _titleCloseButton.Click += (_, _) => Close(BuildResult(confirmed: false));
+        _titleBar.PointerPressed += OnTitleBarPointerPressed;
         _linkButton.Click += (_, _) => OpenLink();
+        Opened += (_, _) => FitToScreen();
         ActualThemeVariantChanged += (_, _) => ApplyThemeBrushes();
         ApplyThemeBrushes();
+    }
+
+    private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Source == _titleCloseButton || _titleCloseButton.IsVisualAncestorOf(e.Source as Visual))
+        {
+            return;
+        }
+
+        if (e.GetCurrentPoint(_titleBar).Properties.IsLeftButtonPressed)
+        {
+            BeginMoveDrag(e);
+        }
+    }
+
+    private void UsePlainTitleBar()
+    {
+        WindowDecorations = global::Avalonia.Controls.WindowDecorations.None;
+        CanMinimize = false;
+        CanMaximize = false;
+        _titleBar.IsVisible = true;
+        _titleText.Text = Title;
+        _dialogRoot.BorderThickness = new Thickness(1);
+        _dialogRoot.CornerRadius = new CornerRadius(10);
+    }
+
+    private void FitToScreen()
+    {
+        var screen = Screens?.ScreenFromWindow(this) ?? Screens?.Primary;
+        if (screen is null || screen.Scaling <= 0)
+        {
+            return;
+        }
+
+        var available = screen.WorkingArea.Height / screen.Scaling - 32;
+        if (available < MinHeight)
+        {
+            return;
+        }
+
+        MaxHeight = available;
+        var title = _titleBar.IsVisible ? 32 + 16 : 0;
+        var chrome = 48 + 72 + title;
+        _bodyScroll.MaxHeight = Math.Max(80, available - chrome);
     }
 
     private ConfirmDialog(
@@ -66,11 +131,17 @@ public sealed partial class ConfirmDialog : Window
         string? optionDetail,
         string? copyText,
         string? linkText = null,
-        string? linkUrl = null)
+        string? linkUrl = null,
+        string? commandIntro = null,
+        bool plainTitleBar = false)
         : this()
     {
         Title = title;
-        ApplyBody(message, copyText, linkText, linkUrl);
+        ApplyBody(message, copyText, linkText, linkUrl, commandIntro);
+        if (plainTitleBar)
+        {
+            UsePlainTitleBar();
+        }
         _confirmButton.Content = confirmText;
         if (string.IsNullOrWhiteSpace(cancelText))
         {
@@ -96,7 +167,12 @@ public sealed partial class ConfirmDialog : Window
         ApplyThemeBrushes();
     }
 
-    private void ApplyBody(string message, string? copyText, string? linkText, string? linkUrl)
+    private void ApplyBody(
+        string message,
+        string? copyText,
+        string? linkText,
+        string? linkUrl,
+        string? commandIntro = null)
     {
         var commands = ShellCommandLines.Split(message, copyText);
         _messageText.Text = commands.Message;
@@ -106,6 +182,9 @@ public sealed partial class ConfirmDialog : Window
         _linkUrl = showLink ? linkUrl!.Trim() : null;
         _linkButton.Content = showLink ? linkText!.Trim() : null;
         _linkButton.IsVisible = showLink;
+        var intro = commandIntro?.Trim();
+        _commandIntroText.Text = intro;
+        _commandIntroText.IsVisible = !string.IsNullOrWhiteSpace(intro);
     }
 
     private async Task ConfirmClickedAsync()
@@ -128,7 +207,7 @@ public sealed partial class ConfirmDialog : Window
         }
         catch (Exception ex)
         {
-            ApplyBody(ex.Message, copyText: null, linkText: null, linkUrl: null);
+            ApplyBody(ex.Message, copyText: null, linkText: null, linkUrl: null, commandIntro: null);
             ApplyThemeBrushes();
         }
 
@@ -227,6 +306,10 @@ public sealed partial class ConfirmDialog : Window
         Background = surface;
         _dialogRoot.Background = surface;
         _messageText.Foreground = MutedBrush();
+        _commandIntroText.Foreground = MutedBrush();
+        _titleText.Foreground = MutedBrush();
+        _titleCloseButton.Foreground = MutedBrush();
+        _dialogRoot.BorderBrush = new SolidColorBrush(Color.Parse(IsDark ? "#566173" : "#d8dee8"));
         _linkButton.Foreground = LinkBrush();
         var copyBackground = CopyPanelBrush();
         var copyForeground = MutedBrush();
@@ -300,7 +383,9 @@ public sealed partial class ConfirmDialog : Window
         PixelRect? launcherScreenBounds = null,
         string? copyText = null,
         string? linkText = null,
-        string? linkUrl = null)
+        string? linkUrl = null,
+        string? commandIntro = null,
+        bool plainTitleBar = false)
     {
         await ShowDetailedAsync(
             owner,
@@ -316,7 +401,9 @@ public sealed partial class ConfirmDialog : Window
             launcherScreenBounds,
             copyText,
             linkText,
-            linkUrl);
+            linkUrl,
+            commandIntro,
+            plainTitleBar);
     }
 
     public static async Task<bool> ShowUntilDoneAsync(
@@ -326,7 +413,11 @@ public sealed partial class ConfirmDialog : Window
         string doneText,
         string? copyText,
         Func<Task<ConfirmRefresh>> refresh,
-        PixelRect? launcherScreenBounds = null)
+        PixelRect? launcherScreenBounds = null,
+        string? linkText = null,
+        string? linkUrl = null,
+        string? commandIntro = null,
+        bool plainTitleBar = false)
     {
         var dialog = new ConfirmDialog(
             title,
@@ -336,7 +427,11 @@ public sealed partial class ConfirmDialog : Window
             optionText: null,
             optionChecked: false,
             optionDetail: null,
-            copyText);
+            copyText,
+            linkText,
+            linkUrl,
+            commandIntro,
+            plainTitleBar);
         dialog._stayUntilDone = async () =>
         {
             var next = await refresh();
@@ -345,8 +440,9 @@ public sealed partial class ConfirmDialog : Window
                 return true;
             }
 
-            dialog.ApplyBody(next.Message, next.CopyText, linkText: null, linkUrl: null);
+            dialog.ApplyBody(next.Message, next.CopyText, next.LinkText, next.LinkUrl, next.CommandIntro);
             dialog.ApplyThemeBrushes();
+            dialog.FitToScreen();
             return false;
         };
         var result = await DialogPlacementHelper.ShowAsync<ConfirmDialogResult?>(
@@ -424,7 +520,9 @@ public sealed partial class ConfirmDialog : Window
         PixelRect? launcherScreenBounds,
         string? copyText = null,
         string? linkText = null,
-        string? linkUrl = null)
+        string? linkUrl = null,
+        string? commandIntro = null,
+        bool plainTitleBar = false)
     {
         var dialog = new ConfirmDialog(
             title,
@@ -436,7 +534,9 @@ public sealed partial class ConfirmDialog : Window
             optionDetail,
             copyText,
             linkText,
-            linkUrl);
+            linkUrl,
+            commandIntro,
+            plainTitleBar);
         var result = await DialogPlacementHelper.ShowAsync<ConfirmDialogResult?>(
             dialog,
             owner,

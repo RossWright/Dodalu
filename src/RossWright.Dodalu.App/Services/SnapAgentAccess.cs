@@ -33,6 +33,21 @@ public static class SnapAgentAccess
         "A grant is still missing, so Dodalu has not changed this client's settings. "
         + "Run the commands that are still listed, then choose Done.";
 
+    public const string StoreCommandIntro =
+        "Run each command below in a terminal. Grants that are already connected are left out.";
+
+    public const string SelectionStillMissingIntro =
+        "Those grants are still not connected. Run each command below, then choose OK.";
+
+    private const string StoreExplanation =
+        "Dodalu was installed from the Snap Store, usually through Ubuntu App Center. "
+        + "That install keeps the app in a tighter sandbox, so extra security grants are required "
+        + "before it can integrate with AI clients.";
+
+    private const string StoreAlternative =
+        "You can instead reinstall from the website using the AppImage or the deb package. "
+        + "Those builds integrate with AI clients without these grants.";
+
     public static IReadOnlyList<string> PlugsFor(McpClientKind kind) => kind switch
     {
         McpClientKind.Cursor => [DotCursor, CursorLocalBin, CursorHostFiles],
@@ -75,7 +90,54 @@ public static class SnapAgentAccess
 
     public static SnapAgentPrompt? BuildPrompt(Func<string, bool> isConnected, string? snapName)
     {
-        var missing = Plugs.Where(plug => !isConnected(plug.Name)).ToList();
+        var missing = Plugs.Where(plug => !isConnected(plug.Name));
+        return BuildListedPrompt(missing, snapName);
+    }
+
+    /// <summary>
+    /// Connect-to-AI-apps copy for the clients the user selected. Null outside a snap
+    /// and when every plug those clients need is already connected. Other clients are omitted.
+    /// </summary>
+    public static SnapAgentPrompt? BuildSelectionPrompt(
+        IEnumerable<McpClientKind> kinds,
+        Func<string, bool> isConnected,
+        string? snapName,
+        bool insideSnap)
+    {
+        if (!insideSnap)
+        {
+            return null;
+        }
+
+        var needed = kinds.SelectMany(PlugsFor).ToHashSet(StringComparer.Ordinal);
+        var missing = Plugs.Where(plug => needed.Contains(plug.Name) && !isConnected(plug.Name));
+        return BuildListedPrompt(missing, snapName);
+    }
+
+    public static bool SelectionIsReady(
+        IEnumerable<McpClientKind> kinds,
+        Func<string, bool> isConnected,
+        bool insideSnap)
+    {
+        if (!insideSnap)
+        {
+            return true;
+        }
+
+        foreach (var kind in kinds)
+        {
+            if (!ClientIsReady(kind, isConnected, insideSnap: true))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static SnapAgentPrompt? BuildListedPrompt(IEnumerable<SnapAgentPlug> missingPlugs, string? snapName)
+    {
+        var missing = missingPlugs.ToList();
         if (missing.Count == 0)
         {
             return null;
@@ -86,19 +148,11 @@ public static class SnapAgentAccess
             Environment.NewLine,
             missing.Select(plug => ConnectCommand(name, plug.Name)));
         return new SnapAgentPrompt(
-            "Dodalu was installed from the Snap Store, usually through Ubuntu App Center. "
-            + "That install keeps the app in a tighter sandbox, so extra security grants are required "
-            + "before it can integrate with AI clients."
-            + Environment.NewLine
-            + Environment.NewLine
-            + "Run each command below in a terminal. Grants that are already connected are left out."
-            + Environment.NewLine
-            + Environment.NewLine
-            + "You can instead reinstall from the website using the AppImage or the deb package. "
-            + "Those builds integrate with AI clients without these grants.",
+            StoreExplanation + Environment.NewLine + Environment.NewLine + StoreAlternative,
             commands,
             DownloadLinkText,
-            DownloadSectionUrl);
+            DownloadSectionUrl,
+            StoreCommandIntro);
     }
 
     /// <summary>
@@ -165,4 +219,5 @@ public sealed record SnapAgentPrompt(
     string Message,
     string CopyText,
     string? LinkText = null,
-    string? LinkUrl = null);
+    string? LinkUrl = null,
+    string? CommandIntro = null);

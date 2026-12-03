@@ -7,7 +7,6 @@
     MinWidth="460"
     MaxWidth="640"
     MinHeight="160"
-    MaxHeight="640"
     SizeToContent="Height"
     WindowStartupLocation="CenterOwner"
     CanResize="False"
@@ -17,6 +16,32 @@
     WindowDecorations="Full">
   <Border x:Name="DialogRoot" Padding="24">
     <DockPanel>
+      <Border
+          x:Name="TitleBar"
+          DockPanel.Dock="Top"
+          IsVisible="False"
+          Margin="0,0,0,16"
+          Height="32">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock
+              x:Name="TitleText"
+              VerticalAlignment="Center"
+              FontSize="14"
+              FontWeight="SemiBold"
+              TextTrimming="CharacterEllipsis" />
+          <Button
+              x:Name="TitleCloseButton"
+              Grid.Column="1"
+              Width="32"
+              Height="32"
+              MinWidth="32"
+              Padding="0"
+              Background="Transparent"
+              BorderThickness="0"
+              Content="&#x2715;"
+              ToolTip.Tip="Close" />
+        </Grid>
+      </Border>
       <StackPanel
           DockPanel.Dock="Bottom"
           Orientation="Horizontal"
@@ -36,7 +61,7 @@
       </StackPanel>
 
       <ScrollViewer
-          MaxHeight="480"
+          x:Name="BodyScroll"
           HorizontalScrollBarVisibility="Disabled"
           VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="14">
@@ -51,6 +76,12 @@
               Padding="0"
               HorizontalAlignment="Left"
               HorizontalContentAlignment="Left" />
+          <TextBlock
+              x:Name="CommandIntroText"
+              IsVisible="False"
+              TextWrapping="Wrap"
+              FontSize="13"
+              LineHeight="19" />
           <StackPanel
               x:Name="CopyCommands"
               Spacing="8"

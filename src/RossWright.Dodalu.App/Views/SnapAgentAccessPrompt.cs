@@ -37,7 +37,69 @@ public static class SnapAgentAccessPrompt
             launcherScreenBounds: launcherScreenBounds,
             copyText: prompt.CopyText,
             linkText: prompt.LinkText,
-            linkUrl: prompt.LinkUrl);
+            linkUrl: prompt.LinkUrl,
+            commandIntro: prompt.CommandIntro,
+            plainTitleBar: true);
+    }
+
+    /// <summary>
+    /// Gate for the welcome "Set up Dodalu MCP" Install button. Outside a snap, or when
+    /// every plug for the selected clients is already connected, returns true so setup
+    /// continues. Otherwise shows Connect to AI apps for that selection only. OK stays
+    /// on the dialog until those plugs are connected.
+    /// </summary>
+    public static async Task<bool> EnsureSelectionReadyAsync(
+        Window owner,
+        IReadOnlyList<McpClientKind> kinds,
+        PixelRect? launcherScreenBounds = null)
+    {
+        if (!SnapUserHome.IsInsideSnap() || kinds.Count == 0)
+        {
+            return true;
+        }
+
+        var snapName = Environment.GetEnvironmentVariable("SNAP_NAME");
+        var prompt = SnapAgentAccess.BuildSelectionPrompt(
+            kinds,
+            SnapPlug.IsConnected,
+            snapName,
+            insideSnap: true);
+        if (prompt is null)
+        {
+            return true;
+        }
+
+        return await ConfirmDialog.ShowUntilDoneAsync(
+            owner,
+            "Connect to AI apps",
+            prompt.Message,
+            "OK",
+            prompt.CopyText,
+            () =>
+            {
+                var again = SnapAgentAccess.BuildSelectionPrompt(
+                    kinds,
+                    SnapPlug.IsConnected,
+                    snapName,
+                    insideSnap: true);
+                if (again is null)
+                {
+                    return Task.FromResult(new ConfirmRefresh(Done: true, Message: string.Empty, CopyText: null));
+                }
+
+                return Task.FromResult(new ConfirmRefresh(
+                    Done: false,
+                    again.Message,
+                    again.CopyText,
+                    again.LinkText,
+                    again.LinkUrl,
+                    SnapAgentAccess.SelectionStillMissingIntro));
+            },
+            launcherScreenBounds,
+            prompt.LinkText,
+            prompt.LinkUrl,
+            prompt.CommandIntro,
+            plainTitleBar: true);
     }
 
     /// <summary>

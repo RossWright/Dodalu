@@ -49,7 +49,10 @@ Tag-driven beta CI/CD and DNS: [CICD.md](CICD.md). IT deploy switches:
   install (usually Ubuntu App Center) needs extra grants. The dialog lists
   `sudo snap connect` lines for plugs that are not connected yet, each with a
   copy icon, and links to `https://dodalu.com/#download` for the AppImage or
-  deb. **Connect plugs** opens that dialog again. Setup on one client lists
+  deb. **Connect plugs** opens that dialog   again. **Set up Dodalu MCP** Install opens that same dialog for the
+  checked clients only (Cursor adds its three plugs; Copilot adds
+  `dot-config-code`). **OK** checks again and continues setup only when
+  those plugs are connected. Setup on one client lists
   only that client's missing plugs. **Done** checks `snapctl is-connected`
   again and continues the existing registration only when those plugs are
   connected. Cursor needs `dot-cursor`, `cursor-local-bin`, and
