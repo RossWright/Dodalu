@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace RossWright.Dodalu.Core;
 
 /// <summary>
@@ -228,42 +226,5 @@ public readonly record struct SnapFileAccessDecision(
 /// </summary>
 public static class SnapRemovableMedia
 {
-    public static bool IsConnected()
-    {
-        try
-        {
-            using var process = Process.Start(new ProcessStartInfo
-            {
-                FileName = "snapctl",
-                ArgumentList = { "is-connected", "removable-media" },
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false
-            });
-            if (process is null)
-            {
-                return false;
-            }
-
-            if (!process.WaitForExit(3000))
-            {
-                try
-                {
-                    process.Kill(entireProcessTree: true);
-                }
-                catch (Exception)
-                {
-                    // The probe is best-effort.
-                }
-
-                return false;
-            }
-
-            return process.ExitCode == 0;
-        }
-        catch (Exception)
-        {
-            return false;
-        }
-    }
+    public static bool IsConnected() => SnapPlug.IsConnected("removable-media");
 }

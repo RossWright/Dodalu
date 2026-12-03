@@ -12,9 +12,9 @@ namespace RossWright.Dodalu.App.Services;
 public static class CursorInstallation
 {
     public const string HostFsRoot = "/var/lib/snapd/hostfs";
-    public const string DotCursorPlug = "dot-cursor";
-    public const string LocalBinPlug = "cursor-local-bin";
-    public const string HostFilesPlug = "cursor-host-files";
+    public const string DotCursorPlug = SnapAgentAccess.DotCursor;
+    public const string LocalBinPlug = SnapAgentAccess.CursorLocalBin;
+    public const string HostFilesPlug = SnapAgentAccess.CursorHostFiles;
 
     private static readonly string[] HostBinaryPaths =
     [
@@ -85,13 +85,6 @@ public static class CursorInstallation
         }
     }
 
-    public static string SnapConfigAccessMessage(string? snapName)
-    {
-        var name = string.IsNullOrWhiteSpace(snapName) ? "dodalu" : snapName.Trim();
-        return "This Snap cannot write Cursor's config (~/.cursor/mcp.json) until the "
-            + $"{DotCursorPlug} plug is connected. Run this, then set up Cursor again:"
-            + Environment.NewLine
-            + Environment.NewLine
-            + $"sudo snap connect {name}:{DotCursorPlug}";
-    }
+    public static string SnapConfigAccessMessage(string? snapName) =>
+        SnapAgentAccess.WriteDeniedMessage(DotCursorPlug, snapName);
 }

@@ -88,6 +88,9 @@ public sealed class CursorInstallationTests
 
         Assert.Equal(CursorInstallation.ConfigFile(home), new CursorMcpClientAdapter().ConfigPath);
         Assert.Equal(Path.Combine(home, ".codex", "config.toml"), new CodexMcpClientAdapter().ConfigPath);
+        var configHome = AgentConfigLocations.CurrentConfigHome();
+        Assert.Equal(AgentConfigLocations.CopilotMcpFile(configHome), new CopilotMcpClientAdapter().ConfigPath);
+        Assert.Equal(AgentConfigLocations.ClaudeConfigFile(configHome), new ClaudeMcpClientAdapter().ConfigPath);
     }
 
     [Fact]
@@ -148,6 +151,15 @@ public sealed class CursorInstallationTests
         Assert.Contains("/var/lib/snapd/hostfs/usr/share/cursor", yaml, StringComparison.Ordinal);
         Assert.Contains("/var/lib/snapd/hostfs/opt/Cursor", yaml, StringComparison.Ordinal);
         Assert.Contains("/snap/bin/cursor", yaml, StringComparison.Ordinal);
+        Assert.Contains("dot-codex:", yaml, StringComparison.Ordinal);
+        Assert.Contains("dot-config-code:", yaml, StringComparison.Ordinal);
+        Assert.Contains("dot-config-claude:", yaml, StringComparison.Ordinal);
+        Assert.Contains("$HOME/.codex", yaml, StringComparison.Ordinal);
+        Assert.Contains("$HOME/.config/Code", yaml, StringComparison.Ordinal);
+        Assert.Contains("$HOME/.config/Claude", yaml, StringComparison.Ordinal);
+        Assert.Contains("- dot-codex", yaml, StringComparison.Ordinal);
+        Assert.Contains("- dot-config-code", yaml, StringComparison.Ordinal);
+        Assert.Contains("- dot-config-claude", yaml, StringComparison.Ordinal);
     }
 
     private static string FindRepoFile(string relative)

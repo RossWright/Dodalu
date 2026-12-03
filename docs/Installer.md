@@ -41,12 +41,14 @@ Tag-driven beta CI/CD and DNS: [CICD.md](CICD.md). IT deploy switches:
   Cursor detection reads `$SNAP_REAL_HOME/.cursor` and the Cursor binary
   (`~/.local/bin/cursor`, `/snap/bin/cursor`, and the host copies of
   `/usr/bin/cursor`, `/usr/share/cursor`, and `/opt/Cursor` through
-  `/var/lib/snapd/hostfs`). The home and desktop plugs do not expose those
-  paths. After a local install, connect:
-  `sudo snap connect dodalu:dot-cursor`,
-  `sudo snap connect dodalu:cursor-local-bin`, and
-  `sudo snap connect dodalu:cursor-host-files`.
-  `dot-cursor` is the plug Setup uses to write `~/.cursor/mcp.json`.
+  `/var/lib/snapd/hostfs`). Codex uses `$SNAP_REAL_HOME/.codex`. Copilot and
+  Claude use `$SNAP_REAL_HOME/.config/Code` and `$SNAP_REAL_HOME/.config/Claude`
+  (the snap's `XDG_CONFIG_HOME` redirect is only for Dodalu's own settings).
+  The home and desktop plugs do not expose those paths. Opening Agents inside
+  the snap shows a dialog with `sudo snap connect` lines for the plugs that
+  are not connected yet, and a **Connect plugs** button opens that dialog
+  again. The plugs are `dot-cursor`, `cursor-local-bin`, `cursor-host-files`,
+  `dot-codex`, `dot-config-code`, and `dot-config-claude`.
   `personal-files` and `system-files` need a store declaration before a
   published revision can install. `bin/dodalu-cursor-env` only sets the
   pointer theme; it does not look for the Cursor IDE.

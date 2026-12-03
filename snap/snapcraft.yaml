@@ -58,6 +58,21 @@ plugs:
       - /var/lib/snapd/hostfs/usr/share/cursor
       - /var/lib/snapd/hostfs/opt/Cursor
       - /snap/bin/cursor
+  # Codex, VS Code, and Claude Desktop keep config in hidden directories
+  # the home plug cannot read. XDG_CONFIG_HOME inside the snap points at
+  # the snap data dir, so the app reads these paths on SNAP_REAL_HOME.
+  dot-codex:
+    interface: personal-files
+    write:
+      - $HOME/.codex
+  dot-config-code:
+    interface: personal-files
+    write:
+      - $HOME/.config/Code
+  dot-config-claude:
+    interface: personal-files
+    write:
+      - $HOME/.config/Claude
 
 apps:
   dodalu:
@@ -85,6 +100,9 @@ apps:
       - dot-cursor
       - cursor-local-bin
       - cursor-host-files
+      - dot-codex
+      - dot-config-code
+      - dot-config-claude
     environment:
       DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "0"
       # Bundled Avalonia/Skia libs, then staged desktop libraries.

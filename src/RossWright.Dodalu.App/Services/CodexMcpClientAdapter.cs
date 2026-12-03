@@ -49,16 +49,17 @@ public sealed class CodexMcpClientAdapter : IMcpClientAdapter
             error);
     }
 
-    public async Task InstallAsync(string command)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
-        var block = BuildMcpConfigBlock(command);
-        var existing = File.Exists(ConfigPath)
-            ? await File.ReadAllTextAsync(ConfigPath)
-            : "";
-        var updated = ReplaceServerBlock(existing, block);
-        await File.WriteAllTextAsync(ConfigPath, updated, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-    }
+    public Task InstallAsync(string command) =>
+        SnapAgentAccess.WriteAsync(SnapAgentAccess.DotCodex, async () =>
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
+            var block = BuildMcpConfigBlock(command);
+            var existing = File.Exists(ConfigPath)
+                ? await File.ReadAllTextAsync(ConfigPath)
+                : "";
+            var updated = ReplaceServerBlock(existing, block);
+            await File.WriteAllTextAsync(ConfigPath, updated, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        });
 
     public async Task UninstallAsync()
     {
