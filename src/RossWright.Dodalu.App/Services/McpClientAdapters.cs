@@ -25,7 +25,7 @@ public sealed class CursorMcpClientAdapter : IMcpClientAdapter
 
     public McpClientKind Kind => McpClientKind.Cursor;
 
-    public string DisplayName => "Cursor";
+    public string DisplayName => "Grok Build";
 
     public string ConfigPath { get; }
 

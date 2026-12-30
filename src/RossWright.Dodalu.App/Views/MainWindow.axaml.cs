@@ -6124,7 +6124,7 @@ public sealed partial class MainWindow : Window
         return kind switch
         {
             McpClientKind.Codex => "Codex (AGENTS.md + ~/.codex/config.toml)",
-            McpClientKind.Cursor => "Cursor (.cursor/rules/dodalu.mdc + ~/.cursor/mcp.json)",
+            McpClientKind.Cursor => "Grok Build (.cursor/rules/dodalu.mdc + ~/.cursor/mcp.json)",
             McpClientKind.Copilot => "Copilot / VS Code (.github/copilot-instructions.md + Code User mcp.json)",
             McpClientKind.Claude => "Claude Desktop (CLAUDE.md + claude_desktop_config.json)",
             _ => kind.ToString()
@@ -6136,7 +6136,7 @@ public sealed partial class MainWindow : Window
         return kind switch
         {
             McpClientKind.Codex => "Codex",
-            McpClientKind.Cursor => "Cursor",
+            McpClientKind.Cursor => "Grok Build",
             McpClientKind.Copilot => "Copilot / VS Code",
             McpClientKind.Claude => "Claude Desktop",
             _ => kind.ToString()

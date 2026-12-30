@@ -17,9 +17,9 @@ public static class SnapAgentAccess
 
     public static IReadOnlyList<SnapAgentPlug> Plugs { get; } =
     [
-        new(DotCursor, "Cursor", "read and write ~/.cursor"),
-        new(CursorLocalBin, "Cursor", "read ~/.local/bin/cursor and cursor-agent"),
-        new(CursorHostFiles, "Cursor", "read the host Cursor binary"),
+        new(DotCursor, "Grok Build", "read and write ~/.cursor"),
+        new(CursorLocalBin, "Grok Build", "read ~/.local/bin/cursor and cursor-agent"),
+        new(CursorHostFiles, "Grok Build", "read the host Cursor binary"),
         new(DotCodex, "Codex", "read and write ~/.codex"),
         new(DotConfigCopilot, "Copilot / VS Code", "read and write ~/.config/Code"),
         new(DotConfigClaude, "Claude Desktop", "read and write ~/.config/Claude")
@@ -59,7 +59,7 @@ public static class SnapAgentAccess
 
     public static string ClientLabel(McpClientKind kind) => kind switch
     {
-        McpClientKind.Cursor => "Cursor",
+        McpClientKind.Cursor => "Grok Build",
         McpClientKind.Codex => "Codex",
         McpClientKind.Copilot => "Copilot / VS Code",
         McpClientKind.Claude => "Claude Desktop",

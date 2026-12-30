@@ -115,7 +115,7 @@ public sealed class SnapAgentAccessTests
                 "sudo snap connect dodalu:cursor-host-files"
             ]),
             prompt!.CopyText);
-        Assert.Contains("integrate with Cursor", prompt.Message, StringComparison.Ordinal);
+        Assert.Contains("integrate with Grok Build", prompt.Message, StringComparison.Ordinal);
         Assert.Null(prompt.LinkUrl);
         Assert.DoesNotContain("dot-codex", prompt.CopyText, StringComparison.Ordinal);
         Assert.DoesNotContain("dot-config-copilot", prompt.CopyText, StringComparison.Ordinal);
