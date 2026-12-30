@@ -6,7 +6,7 @@ There are two Agents buttons with related but different jobs.
 
 ## Boards page: machine setup
 
-The Agents button on the Boards page opens a side panel for MCP clients installed on this computer, such as Cursor, Codex, Copilot/VS Code, or Claude Desktop. Dodalu can register the MCP server beside the app so supported clients know how to start it. Use **Refresh** to re-detect clients and **Test MCP** to confirm the server starts.
+The Agents button on the Boards page opens a side panel for MCP clients installed on this computer, such as Grok Build, Codex, Copilot/VS Code, or Claude Desktop. Dodalu can register the MCP server beside the app so supported clients know how to start it. Use **Refresh** to re-detect clients and **Test MCP** to confirm the server starts.
 
 This setup is optional. Every kanban feature works without an AI client.
 

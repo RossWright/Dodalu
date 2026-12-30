@@ -5945,9 +5945,17 @@ public sealed partial class MainWindow : Window
         welcome.McpSetupDismissed += (_, _) => _mcpSetupDismissedThisSession = true;
         welcome.McpSetupInstallRequested += async (_, selected) =>
         {
+            if (selected.Count == 0)
+            {
+                _mcpSetupDismissedThisSession = true;
+                welcome.HideMcpSetup();
+                return;
+            }
+
             _mcpSetupDismissedThisSession = true;
             welcome.HideMcpSetup();
-            if (selected.Count == 0)
+
+            if (!await SnapAgentAccessPrompt.EnsureSelectionReadyAsync(this, selected))
             {
                 return;
             }
@@ -5971,12 +5979,12 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        IReadOnlyList<McpClientStatus> needing;
+        IReadOnlyList<McpClientStatus> statuses;
         try
         {
             // Path/version drift on an existing entry: silent repair (user already opted in).
             await _mcpRegistration.RepairStaleRegistrationsAsync(allowed);
-            needing = await _mcpRegistration.GetNeedingSetupAsync(allowed);
+            statuses = await _mcpRegistration.GetStatusAllAsync(allowed);
         }
         catch (Exception ex)
         {
@@ -5984,12 +5992,21 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (needing.Count == 0)
+        var insideSnap = SnapUserHome.IsInsideSnap();
+        var listed = statuses
+            .Where(status => SnapAgentAccess.IncludeInLaunchChecklist(
+                status.IsDetected,
+                hasRegistration: !string.IsNullOrWhiteSpace(status.ConfiguredCommand),
+                status.Kind,
+                SnapPlug.IsConnected,
+                insideSnap))
+            .ToList();
+        if (listed.Count == 0)
         {
             return;
         }
 
-        var options = needing
+        var options = listed
             .Select(status => new AgentClientOption(
                 status.Kind,
                 DisplayName(status.Kind),
@@ -6107,7 +6124,7 @@ public sealed partial class MainWindow : Window
         return kind switch
         {
             McpClientKind.Codex => "Codex (AGENTS.md + ~/.codex/config.toml)",
-            McpClientKind.Cursor => "Cursor (.cursor/rules/dodalu.mdc + ~/.cursor/mcp.json)",
+            McpClientKind.Cursor => "Grok Build (.cursor/rules/dodalu.mdc + ~/.cursor/mcp.json)",
             McpClientKind.Copilot => "Copilot / VS Code (.github/copilot-instructions.md + Code User mcp.json)",
             McpClientKind.Claude => "Claude Desktop (CLAUDE.md + claude_desktop_config.json)",
             _ => kind.ToString()
@@ -6119,7 +6136,7 @@ public sealed partial class MainWindow : Window
         return kind switch
         {
             McpClientKind.Codex => "Codex",
-            McpClientKind.Cursor => "Cursor",
+            McpClientKind.Cursor => "Grok Build",
             McpClientKind.Copilot => "Copilot / VS Code",
             McpClientKind.Claude => "Claude Desktop",
             _ => kind.ToString()

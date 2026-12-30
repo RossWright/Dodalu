@@ -122,6 +122,35 @@ public sealed class SnapFileAccessPolicyTests
         Assert.Contains(home.Path, ex.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Resolve_prefers_the_real_home_over_the_rewritten_snap_profile()
+    {
+        Assert.Equal("/home/ross", SnapUserHome.Resolve("/home/ross/", "/home/ross/snap/dodalu/x1"));
+        Assert.Equal("/", SnapUserHome.Resolve("/", "/home/ross"));
+    }
+
+    [Fact]
+    public void Resolve_uses_the_profile_when_the_real_home_is_blank()
+    {
+        Assert.Equal("/home/ross", SnapUserHome.Resolve(null, "/home/ross"));
+        Assert.Equal("/home/ross", SnapUserHome.Resolve("   ", "/home/ross"));
+        Assert.Equal("", SnapUserHome.Resolve(null, null));
+    }
+
+    [Fact]
+    public void Real_home_allows_a_project_the_rewritten_profile_would_treat_as_outside()
+    {
+        var home = SnapUserHome.Resolve("/home/ross", "/home/ross/snap/dodalu/x1");
+        var policy = new SnapFileAccessPolicy(
+            restricted: true,
+            homeDirectory: home,
+            writableRoots: ["/home/ross/snap/dodalu/x1"]);
+
+        Assert.True(policy.Evaluate("/home/ross/Code/Demo").IsAllowed);
+        Assert.True(policy.Evaluate("/home/ross/snap/dodalu/x1/.config/Dodalu").IsAllowed);
+        Assert.False(policy.Evaluate("/home/ross/.cursor").IsAllowed);
+    }
+
     private static SnapFileAccessPolicy Restricted(
         string home,
         bool removableConnected = false,
