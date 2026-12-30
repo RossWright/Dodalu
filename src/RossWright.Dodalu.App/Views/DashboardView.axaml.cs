@@ -4276,8 +4276,8 @@ public sealed partial class DashboardView : UserControl
 
         if (expanded)
         {
-            AppendExpandedCardAttachments(content, card);
             AppendExpandedCardNotes(content, card);
+            AppendExpandedCardAttachments(content, card);
         }
         else
         {
@@ -6061,7 +6061,10 @@ public sealed partial class DashboardView : UserControl
         }
 
         _notesByCardId.TryGetValue(card.Id, out var notes);
-        var section = new CardNotesSection();
+        var section = new CardNotesSection
+        {
+            Margin = new Thickness(0, 8, 0, 0)
+        };
         section.Configure(
             notes,
             async text =>
@@ -6072,7 +6075,8 @@ public sealed partial class DashboardView : UserControl
                     [card.Id] = updated
                 };
                 return updated;
-            });
+            },
+            cardFaceMode: true);
         content.Children.Add(section);
     }
 

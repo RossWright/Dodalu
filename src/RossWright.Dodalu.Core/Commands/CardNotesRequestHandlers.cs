@@ -51,6 +51,34 @@ public sealed class AddCardNoteHandler(DodaluBoardStore boardStore, CardNotesSto
     }
 }
 
+public sealed class DeleteCardNoteHandler(DodaluBoardStore boardStore, CardNotesStore notesStore)
+    : IRequestHandler<DeleteCardNoteRequest, DeleteCardNoteResult>
+{
+    public async Task<DeleteCardNoteResult> Handle(
+        DeleteCardNoteRequest request,
+        CancellationToken cancellationToken)
+    {
+        var (card, specDir) = await CardNotesHandlerSupport.RequireWorkCardAsync(
+            boardStore,
+            request.ProjectRoot,
+            request.CardId,
+            cancellationToken);
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.NoteId);
+        var deleted = await notesStore.DeleteAsync(
+            request.ProjectRoot,
+            specDir,
+            card.Id,
+            request.NoteId,
+            cancellationToken);
+        var notes = await notesStore.LoadAsync(
+            request.ProjectRoot,
+            specDir,
+            card.Id,
+            cancellationToken);
+        return new DeleteCardNoteResult(deleted, notes);
+    }
+}
+
 internal static class CardNotesHandlerSupport
 {
     public static async Task<(CardRecord Card, string? SpecDocumentsDirectory)> RequireWorkCardAsync(

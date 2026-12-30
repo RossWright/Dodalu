@@ -15,3 +15,8 @@ public sealed record AddCardNoteRequest(string ProjectRoot, string CardId, strin
     : IRequest<AddCardNoteResult>;
 
 public sealed record AddCardNoteResult(bool Created, CardNote Note, IReadOnlyList<CardNote> Notes);
+
+public sealed record DeleteCardNoteRequest(string ProjectRoot, string CardId, string NoteId)
+    : IRequest<DeleteCardNoteResult>;
+
+public sealed record DeleteCardNoteResult(bool Deleted, IReadOnlyList<CardNote> Notes);

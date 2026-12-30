@@ -107,6 +107,7 @@ public sealed partial class App : Application
         services.AddMetalChainHandlers(typeof(DeleteWorkEntryHandler));
         services.AddMetalChainHandlers(typeof(ListCardNotesHandler));
         services.AddMetalChainHandlers(typeof(AddCardNoteHandler));
+        services.AddMetalChainHandlers(typeof(DeleteCardNoteHandler));
         return services.BuildServiceProvider(new ServiceProviderOptions
         {
             ValidateOnBuild = true,

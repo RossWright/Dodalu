@@ -49,7 +49,7 @@ See [Attachments](attachments.md) for thumbnails, reorder, cover image, copy vs 
 
 ## Notes
 
-A card can keep timestamped notes for comments and updates. Notes stay separate from the summary and the spec. Select the card to see notes on the expanded face, or open the card editor. Type a note and choose **Add** (or **Ctrl+Enter**). Notes are saved next to the card’s spec as `<card-id>.notes.json`.
+A card can keep timestamped notes for comments and updates. Notes stay separate from the summary and the spec. Select the card to see notes under the summary, or open the card editor. Type a note and choose **+** (or **Ctrl+Enter**). Hover the time for the exact date. Delete a note from the card editor. Notes are saved next to the card’s spec as `<card-id>.notes.json`.
 
 ## Select cards
 

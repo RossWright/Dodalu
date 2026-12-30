@@ -4,22 +4,8 @@
     x:Class="RossWright.Dodalu.App.Views.CardNotesSection"
     x:Name="Root">
   <StackPanel Spacing="8">
-    <TextBlock Text="Notes" />
-    <ScrollViewer
-        x:Name="NotesScroller"
-        MaxHeight="180"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto"
-        IsVisible="False"
-        Focusable="False"
-        IsTabStop="False">
-      <StackPanel x:Name="NotesHost" Spacing="8" />
-    </ScrollViewer>
-    <TextBlock
-        x:Name="EmptyText"
-        Text="No notes yet."
-        Opacity="0.7"
-        FontSize="12" />
+    <TextBlock x:Name="HeaderText" Text="Notes" />
+    <StackPanel x:Name="NotesHost" Spacing="6" />
     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
       <TextBox
           x:Name="NoteBox"
@@ -31,10 +17,19 @@
       <Button
           x:Name="AddButton"
           Grid.Column="1"
-          Content="Add"
-          MinWidth="64"
-          Padding="10,4"
-          VerticalAlignment="Bottom" />
+          Width="28"
+          Height="28"
+          MinWidth="28"
+          MinHeight="28"
+          Padding="0"
+          CornerRadius="4"
+          Content="+"
+          FontSize="18"
+          FontWeight="SemiBold"
+          HorizontalContentAlignment="Center"
+          VerticalContentAlignment="Center"
+          VerticalAlignment="Bottom"
+          ToolTip.Tip="Add note" />
     </Grid>
   </StackPanel>
 </UserControl>

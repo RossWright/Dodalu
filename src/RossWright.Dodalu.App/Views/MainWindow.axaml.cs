@@ -4145,7 +4145,8 @@ public sealed partial class MainWindow : Window
                 confirmAttachmentCopyAsync: async (entries, launcher) =>
                     await ConfirmAttachmentCopyAsync(projectRoot, entries, launcher),
                 notes: cardNotes.Notes,
-                addNoteAsync: text => AddCardNoteFromUiAsync(projectRoot, working.Id, text));
+                addNoteAsync: text => AddCardNoteFromUiAsync(projectRoot, working.Id, text),
+                deleteNoteAsync: noteId => DeleteCardNoteFromUiAsync(projectRoot, working.Id, noteId));
         }
         finally
         {
@@ -4862,7 +4863,18 @@ public sealed partial class MainWindow : Window
     {
         _projectStateWatcher.SuppressReloadsFor(LocalStateWriteSuppress);
         var result = await _mediator.Send(new AddCardNoteRequest(projectRoot, cardId, text));
-        await RefreshNotesAsync(projectRoot, rebuildExpanded: false);
+        await RefreshNotesAsync(projectRoot);
+        return result.Notes;
+    }
+
+    private async Task<IReadOnlyList<CardNote>> DeleteCardNoteFromUiAsync(
+        string projectRoot,
+        string cardId,
+        string noteId)
+    {
+        _projectStateWatcher.SuppressReloadsFor(LocalStateWriteSuppress);
+        var result = await _mediator.Send(new DeleteCardNoteRequest(projectRoot, cardId, noteId));
+        await RefreshNotesAsync(projectRoot);
         return result.Notes;
     }
 

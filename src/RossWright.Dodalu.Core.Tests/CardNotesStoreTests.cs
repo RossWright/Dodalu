@@ -133,6 +133,54 @@ public sealed class CardNotesStoreTests
     }
 
     [Fact]
+    public async Task Deleting_a_note_leaves_summary_spec_and_board_unchanged()
+    {
+        var projectRoot = CreateTempProjectRoot();
+        try
+        {
+            var boardStore = new DodaluBoardStore();
+            var notesStore = new CardNotesStore();
+            await boardStore.SaveStateAsync(projectRoot, DodaluState.CreateDefault());
+            var created = await new CreateCardHandler(boardStore).Handle(
+                new CreateCardRequest(projectRoot, new BoardCardInput
+                {
+                    Title = "Spec card",
+                    Stage = "to-do",
+                    Summary = "Original summary"
+                }),
+                CancellationToken.None);
+
+            var documents = new CardBackingDocumentService(boardStore);
+            var spec = await documents.EnsureAndReadAsync(projectRoot, created.Card.Id);
+            var added = await new AddCardNoteHandler(boardStore, notesStore).Handle(
+                new AddCardNoteRequest(projectRoot, created.Card.Id, "Temporary"),
+                CancellationToken.None);
+            var specBefore = await File.ReadAllTextAsync(spec.AbsolutePath);
+            var boardBefore = await File.ReadAllTextAsync(Path.Combine(projectRoot, "dodalu.json"));
+
+            var deleted = await new DeleteCardNoteHandler(boardStore, notesStore).Handle(
+                new DeleteCardNoteRequest(projectRoot, created.Card.Id, added.Note.Id),
+                CancellationToken.None);
+
+            Assert.True(deleted.Deleted);
+            Assert.Empty(deleted.Notes);
+            var cardAfter = (await boardStore.LoadStateAsync(projectRoot))
+                .Cards.Single(card => card.Id == created.Card.Id);
+            Assert.Equal("Original summary", cardAfter.Summary);
+            Assert.Equal(specBefore, await File.ReadAllTextAsync(spec.AbsolutePath));
+            Assert.Equal(boardBefore, await File.ReadAllTextAsync(Path.Combine(projectRoot, "dodalu.json")));
+            Assert.False(File.Exists(CardNotesStore.GetNotesAbsolutePath(
+                projectRoot,
+                "docs/dodalu/cards",
+                created.Card.Id)));
+        }
+        finally
+        {
+            DeleteTempProjectRoot(projectRoot);
+        }
+    }
+
+    [Fact]
     public async Task Deleting_a_card_removes_its_notes_sidecar()
     {
         var projectRoot = CreateTempProjectRoot();

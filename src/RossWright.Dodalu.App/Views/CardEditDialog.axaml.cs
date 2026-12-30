@@ -44,6 +44,7 @@ public sealed partial class CardEditDialog : UserControl
     private readonly Button _clearSpecButton;
     private readonly CardAttachmentsSection? _attachmentsSection;
     private readonly CardNotesSection? _notesSection;
+    private readonly Func<string, Task<IReadOnlyList<CardNote>>>? _deleteNoteAsync;
     private readonly Button _deleteButton;
     private readonly List<TagDefinition> _availableTags;
     private readonly List<string> _selectedTagIds = [];
@@ -113,7 +114,8 @@ public sealed partial class CardEditDialog : UserControl
             confirmAttachmentCopyAsync: null,
             reorderAttachmentsAsync: null,
             notes: null,
-            addNoteAsync: null)
+            addNoteAsync: null,
+            deleteNoteAsync: null)
     {
     }
 
@@ -150,8 +152,10 @@ public sealed partial class CardEditDialog : UserControl
         Func<IReadOnlyList<AttachmentCopySizing.Entry>, Control?, Task<bool>>? confirmAttachmentCopyAsync = null,
         Func<IReadOnlyList<string>, Task>? reorderAttachmentsAsync = null,
         IEnumerable<CardNote>? notes = null,
-        Func<string, Task<IReadOnlyList<CardNote>>>? addNoteAsync = null)
+        Func<string, Task<IReadOnlyList<CardNote>>>? addNoteAsync = null,
+        Func<string, Task<IReadOnlyList<CardNote>>>? deleteNoteAsync = null)
     {
+        _deleteNoteAsync = deleteNoteAsync;
         _projectRoot = Path.GetFullPath(projectRoot);
         _specDocumentsDirectory = DodaluBoardRules.NormalizeSpecDocumentsDirectory(specDocumentsDirectory);
         _summaryDisplayLength = DodaluBoardRules.NormalizeSummaryDisplayLength(
@@ -1824,7 +1828,7 @@ public sealed partial class CardEditDialog : UserControl
         }
 
         _notesSection.IsVisible = true;
-        _notesSection.Configure(notes, addNoteAsync);
+        _notesSection.Configure(notes, addNoteAsync, _deleteNoteAsync);
     }
 
     private void ConfigureAttachmentsSection(IEnumerable<CardAttachment>? initialAttachments)
@@ -1901,7 +1905,8 @@ public sealed partial class CardEditDialog : UserControl
         Func<IReadOnlyList<AttachmentCopySizing.Entry>, Control?, Task<bool>>? confirmAttachmentCopyAsync = null,
         Func<IReadOnlyList<string>, Task>? reorderAttachmentsAsync = null,
         IEnumerable<CardNote>? notes = null,
-        Func<string, Task<IReadOnlyList<CardNote>>>? addNoteAsync = null)
+        Func<string, Task<IReadOnlyList<CardNote>>>? addNoteAsync = null,
+        Func<string, Task<IReadOnlyList<CardNote>>>? deleteNoteAsync = null)
     {
         var dialog = new CardEditDialog(
             projectRoot,
@@ -1936,7 +1941,8 @@ public sealed partial class CardEditDialog : UserControl
             confirmAttachmentCopyAsync,
             reorderAttachmentsAsync,
             notes,
-            addNoteAsync);
+            addNoteAsync,
+            deleteNoteAsync);
         var session = LightDismissPopupHelper.ShowNearAsync(
             owner,
             launcher,

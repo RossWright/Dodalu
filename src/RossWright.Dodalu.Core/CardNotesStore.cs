@@ -126,6 +126,36 @@ public sealed class CardNotesStore
         }
     }
 
+    public async Task<bool> DeleteAsync(
+        string projectRoot,
+        string? specDocumentsDirectory,
+        string cardId,
+        string noteId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(noteId);
+        var id = SanitizeCardId(cardId);
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            var file = await LoadUnlockedAsync(projectRoot, specDocumentsDirectory, id, cancellationToken);
+            var removed = file.Notes.RemoveAll(note =>
+                string.Equals(note.Id, noteId.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (removed == 0)
+            {
+                return false;
+            }
+
+            file.CardId = id;
+            await SaveUnlockedAsync(projectRoot, specDocumentsDirectory, file, cancellationToken);
+            return true;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     public void DeleteCardNotes(string projectRoot, string? specDocumentsDirectory, string cardId)
     {
         if (string.IsNullOrWhiteSpace(projectRoot) || string.IsNullOrWhiteSpace(cardId))
