@@ -41,6 +41,8 @@ public sealed class McpJsonRpcIntegrationTests
         Assert.Contains("dodalu_list_card_attachments", tools);
         Assert.Contains("dodalu_add_card_attachment", tools);
         Assert.Contains("dodalu_remove_card_attachment", tools);
+        Assert.Contains("dodalu_list_card_notes", tools);
+        Assert.Contains("dodalu_add_card_note", tools);
         Assert.DoesNotContain("dodalu_get_inbox", tools);
         Assert.DoesNotContain("dodalu_send_message", tools);
     }
@@ -163,6 +165,63 @@ public sealed class McpJsonRpcIntegrationTests
             var board = await new DodaluBoardStore().LoadStateAsync(projectRoot);
             Assert.Null(board.Cards[0].Attachments);
             Assert.True(File.Exists(file));
+        }
+        finally
+        {
+            DeleteTempPath(projectRoot);
+            DeleteTempPath(Path.GetDirectoryName(catalogPath)!);
+        }
+    }
+
+    [Fact]
+    public async Task CardNotes_Add_And_List_Leave_Summary_Unchanged()
+    {
+        var projectRoot = CreateTempProjectRoot();
+        var catalogPath = CreateTempCatalogPath();
+        try
+        {
+            var responses = await RunServerAsync(
+                catalogPath,
+                [
+                    ToolCallRequest(
+                        1,
+                        "dodalu_create_card",
+                        new JsonObject
+                        {
+                            ["projectRoot"] = projectRoot,
+                            ["title"] = "Noted",
+                            ["summary"] = "Original summary"
+                        }),
+                    ToolCallRequest(
+                        2,
+                        "dodalu_add_card_note",
+                        new JsonObject
+                        {
+                            ["projectRoot"] = projectRoot,
+                            ["cardId"] = "00001",
+                            ["text"] = "Agent update"
+                        }),
+                    ToolCallRequest(
+                        3,
+                        "dodalu_list_card_notes",
+                        new JsonObject
+                        {
+                            ["projectRoot"] = projectRoot,
+                            ["cardId"] = "00001"
+                        })
+                ]);
+
+            var added = ToolPayload(responses[1]);
+            Assert.True(added["created"]!.GetValue<bool>());
+            Assert.Equal("Agent update", added["note"]!["text"]!.GetValue<string>());
+
+            var listed = ToolPayload(responses[2]);
+            Assert.Equal(1, listed["count"]!.GetValue<int>());
+            Assert.Equal("Agent update", listed["notes"]![0]!["text"]!.GetValue<string>());
+
+            var board = await new DodaluBoardStore().LoadStateAsync(projectRoot);
+            Assert.Equal("Original summary", board.Cards.Single(card => card.Id == "00001").Summary);
+            Assert.True(File.Exists(Path.Combine(projectRoot, "docs", "dodalu", "cards", "00001.notes.json")));
         }
         finally
         {
@@ -632,6 +691,7 @@ public sealed class McpJsonRpcIntegrationTests
         var services = new ServiceCollection()
             .AddSingleton<DodaluBoardStore>()
             .AddSingleton<DodaluWorkStore>()
+            .AddSingleton<CardNotesStore>()
             .AddSingleton<CardBackingDocumentService>()
             .AddSingleton<CardAttachmentService>()
             .AddSingleton(catalog)
@@ -653,6 +713,8 @@ public sealed class McpJsonRpcIntegrationTests
         services.AddMetalChainHandlers(typeof(ListCardAttachmentsHandler));
         services.AddMetalChainHandlers(typeof(LinkCardAttachmentHandler));
         services.AddMetalChainHandlers(typeof(UnlinkCardAttachmentHandler));
+        services.AddMetalChainHandlers(typeof(ListCardNotesHandler));
+        services.AddMetalChainHandlers(typeof(AddCardNoteHandler));
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions
         {
             ValidateOnBuild = true,

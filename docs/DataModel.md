@@ -14,6 +14,7 @@ Board state is split into three layers with different sync/undo rules. See
 | `shell.json` (AppData, or beside content for quick boards) | **Shell** — open doc, docs back stack, collapsed stages, card-doc pane geometry, agent client prefs | Never shared (gitignore) | Yes |
 | `%LocalAppData%\Dodalu\wallpapers\` | One copy of each user-added wallpaper (content hash) | Machine-local | No |
 | `docs/dodalu/cards/<id>.md` | Versioned Markdown backing docs | Always shareable | Spec typing uses the editor’s undo. Deleting a card snapshots that card’s spec onto the undo step |
+| `docs/dodalu/cards/<id>.notes.json` | Timestamped card notes (sidecar; ignored by older apps) | Always shareable | First notes slice is not on the window undo stack |
 | `%LOCALAPPDATA%\Dodalu\project-catalog.json` | Multi-instance open-project discovery for MCP | N/A | N/A |
 | App settings (`settings.json`) | Zoom, main-window placement, Help pane, board-edit pane | Machine-local | Yes (same window history) |
 
@@ -27,7 +28,8 @@ Publishing copies a user wallpaper into `dodalu.wp.*` when the image is not alre
 in the project tree. The built-in default tile is never copied to disk.
 
 Project-tree surface Dodalu maintains: `dodalu.json`, optional `dodalu.work.json`,
-optional `dodalu.ui.json`, optional `dodalu.wp.*`. Dodalu does **not** create
+optional `dodalu.ui.json`, optional `dodalu.wp.*`, optional per-card
+`*.notes.json` sidecars next to specs. Dodalu does **not** create
 `.dodalu/`. Specs and other project files must not live under that reserved name.
 
 ## `dodalu.json` (content)
@@ -315,6 +317,31 @@ Dodalu does not inject structured section templates. The docs pane shows a
 readonly MarkView preview by default; a pencil toggle opens in-app source edit
 beside a live preview. The pane title link still opens the file in the
 configured external editor.
+
+## Card notes
+
+Work cards may have timestamped notes. Notes are **not** stored in `dodalu.json`
+and are **not** written into the card summary or spec Markdown. Each card’s notes
+live in a sidecar next to the default spec path:
+
+`docs/dodalu/cards/<id>.notes.json` (or the board’s spec documents folder)
+
+```json
+{
+  "schemaVersion": 1,
+  "cardId": "00042",
+  "notes": [
+    {
+      "id": "…",
+      "createdUtc": "2026-12-29T20:00:00.0000000Z",
+      "text": "Called the vendor."
+    }
+  ]
+}
+```
+
+Older Dodalu builds ignore these files and still open `dodalu.json`. Deleting a
+card permanently also deletes its notes sidecar.
 
 ## Identity in `dodalu.json`
 

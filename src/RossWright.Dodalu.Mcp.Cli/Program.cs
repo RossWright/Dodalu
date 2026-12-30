@@ -10,6 +10,7 @@ var builder = ConsoleApplication.CreateBuilder()
 
 builder.Services.AddSingleton<DodaluBoardStore>();
 builder.Services.AddSingleton<DodaluWorkStore>();
+builder.Services.AddSingleton<CardNotesStore>();
 builder.Services.AddSingleton<CardBackingDocumentService>();
 builder.Services.AddSingleton<DodaluProjectCatalog>();
 builder.Services.AddMetalChain();
@@ -27,6 +28,8 @@ builder.Services.AddMetalChainHandlers(typeof(SetCardInitialEstimateHandler));
 builder.Services.AddMetalChainHandlers(typeof(AddWorkEntryHandler));
 builder.Services.AddMetalChainHandlers(typeof(UpdateWorkEntryHandler));
 builder.Services.AddMetalChainHandlers(typeof(DeleteWorkEntryHandler));
+builder.Services.AddMetalChainHandlers(typeof(ListCardNotesHandler));
+builder.Services.AddMetalChainHandlers(typeof(AddCardNoteHandler));
 builder.Services.AddSingleton<DodaluBoardMcpFacade>();
 
 builder.PromptFactory = ctx =>

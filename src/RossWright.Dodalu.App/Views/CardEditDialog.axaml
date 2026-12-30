@@ -97,6 +97,8 @@
 
         <views:CardAttachmentsSection x:Name="AttachmentsSection" />
 
+        <views:CardNotesSection x:Name="NotesSection" IsVisible="False" />
+
       </StackPanel>
 
       <StackPanel

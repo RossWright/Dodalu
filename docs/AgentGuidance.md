@@ -13,7 +13,7 @@ refresh guidance.
 <!-- dodalu:mcp-end -->
 ```
 
-Current guidance version: **12** (attachment link MCP tools + prior effort/bucket rules).
+Current guidance version: **13** (card note MCP tools + prior attachment/effort/bucket rules).
 
 ## Cursor rule frontmatter
 
@@ -51,6 +51,9 @@ alwaysApply: true
 - Attachments are link-only via MCP (`dodalu_list_card_attachments`,
   `dodalu_add_card_attachment`, `dodalu_remove_card_attachment`); paths must exist
   on add; remove unlinks manifest only (no file delete)
+- Card notes are timestamped comments in sidecar files next to specs. List with
+  `dodalu_list_card_notes`; add with `dodalu_add_card_note`. Adding a note must
+  not edit the card summary or spec Markdown.
 
 ## Supported clients
 

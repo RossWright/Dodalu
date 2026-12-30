@@ -51,6 +51,8 @@ public sealed partial class DashboardView : UserControl
     private string? _projectRoot;
     private DodaluState? _state;
     private DodaluWorkFile _workFile = DodaluWorkFile.CreateEmpty();
+    private IReadOnlyDictionary<string, IReadOnlyList<CardNote>> _notesByCardId =
+        new Dictionary<string, IReadOnlyList<CardNote>>(StringComparer.OrdinalIgnoreCase);
     private BoardAppearance? _appearanceOverride;
     private bool _isBoardEditing;
     private readonly List<string> _selectedCardIds = [];
@@ -634,6 +636,9 @@ public sealed partial class DashboardView : UserControl
     public event EventHandler? BoardTagFilterChanged;
     public event EventHandler<AddWorkLaunchRequest>? AddWorkRequested;
 
+    /// <summary>Adds a note on the expanded card face. Returns the card's notes after the write.</summary>
+    public Func<string, string, Task<IReadOnlyList<CardNote>>>? AddCardNoteAsync { get; set; }
+
     /// <summary>When true, Archived docks as a right-edge strip (default).</summary>
     public bool ArchivedColumnCollapsed
     {
@@ -744,6 +749,26 @@ public sealed partial class DashboardView : UserControl
     public void SetWorkFile(DodaluWorkFile workFile)
     {
         _workFile = workFile ?? DodaluWorkFile.CreateEmpty();
+        RenderBoard();
+    }
+
+    public void SetCardNotes(
+        IReadOnlyDictionary<string, IReadOnlyList<CardNote>>? notesByCardId,
+        bool rebuildExpanded = true)
+    {
+        _notesByCardId = notesByCardId
+            ?? new Dictionary<string, IReadOnlyList<CardNote>>(StringComparer.OrdinalIgnoreCase);
+        if (!rebuildExpanded)
+        {
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_renderedExpandedCardId))
+        {
+            RebuildCardFace(_renderedExpandedCardId);
+            return;
+        }
+
         RenderBoard();
     }
 
@@ -4251,6 +4276,7 @@ public sealed partial class DashboardView : UserControl
 
         if (expanded)
         {
+            AppendExpandedCardNotes(content, card);
             AppendExpandedCardAttachments(content, card);
         }
         else
@@ -6025,6 +6051,33 @@ public sealed partial class DashboardView : UserControl
         {
             content.Children.Add(links);
         }
+    }
+
+    private void AppendExpandedCardNotes(StackPanel content, CardRecord card)
+    {
+        if (_isBoardEditing || AddCardNoteAsync is null)
+        {
+            return;
+        }
+
+        _notesByCardId.TryGetValue(card.Id, out var notes);
+        var section = new CardNotesSection
+        {
+            Margin = new Thickness(0, 8, 0, 0)
+        };
+        section.Configure(
+            notes,
+            async text =>
+            {
+                var updated = await AddCardNoteAsync(card.Id, text);
+                _notesByCardId = new Dictionary<string, IReadOnlyList<CardNote>>(_notesByCardId, StringComparer.OrdinalIgnoreCase)
+                {
+                    [card.Id] = updated
+                };
+                return updated;
+            },
+            cardFaceMode: true);
+        content.Children.Add(section);
     }
 
     private Control CreateExpandedAttachmentThumb(string absolutePath, string tip, string openPath)

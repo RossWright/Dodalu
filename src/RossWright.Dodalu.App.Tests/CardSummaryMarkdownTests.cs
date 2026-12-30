@@ -9,7 +9,7 @@ namespace RossWright.Dodalu.App.Tests;
 
 public sealed class CardSummaryMarkdownTests
 {
-    private static readonly HeadlessUnitTestSession Session =
+    internal static readonly HeadlessUnitTestSession Session =
         HeadlessUnitTestSession.StartNew(typeof(TestApp));
 
     [Fact]

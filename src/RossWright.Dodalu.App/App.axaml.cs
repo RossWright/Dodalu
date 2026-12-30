@@ -55,6 +55,7 @@ public sealed partial class App : Application
             .AddSingleton<DodaluLookSeedService>()
             .AddSingleton<DodaluBoardStore>()
             .AddSingleton<DodaluWorkStore>()
+            .AddSingleton<CardNotesStore>()
             .AddSingleton<DodaluProjectCatalog>()
             .AddSingleton<RecentFolderService>()
             .AddSingleton<IRecentProjectsShellList>(_ => RecentProjectsShellList.Create())
@@ -104,6 +105,9 @@ public sealed partial class App : Application
         services.AddMetalChainHandlers(typeof(AddWorkEntryHandler));
         services.AddMetalChainHandlers(typeof(UpdateWorkEntryHandler));
         services.AddMetalChainHandlers(typeof(DeleteWorkEntryHandler));
+        services.AddMetalChainHandlers(typeof(ListCardNotesHandler));
+        services.AddMetalChainHandlers(typeof(AddCardNoteHandler));
+        services.AddMetalChainHandlers(typeof(DeleteCardNoteHandler));
         return services.BuildServiceProvider(new ServiceProviderOptions
         {
             ValidateOnBuild = true,

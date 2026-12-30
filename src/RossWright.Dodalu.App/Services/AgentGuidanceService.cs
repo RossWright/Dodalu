@@ -5,7 +5,7 @@ namespace RossWright.Dodalu.App.Services;
 
 public sealed class AgentGuidanceService
 {
-    public const int CurrentGuidanceVersion = 12;
+    public const int CurrentGuidanceVersion = 13;
     public const string BeginMarker = "<!-- dodalu:mcp-begin -->";
     public const string EndMarker = "<!-- dodalu:mcp-end -->";
     public const string CursorFrontmatter = """
@@ -63,6 +63,10 @@ public sealed class AgentGuidanceService
               `dodalu_add_card_attachment` (no copy/delete). Remove links with
               `dodalu_remove_card_attachment` (manifest only; does not delete files).
               Reject phantom paths on add; missing files show as broken in the UI.
+            - Card notes are timestamped comments stored beside specs
+              (`docs/dodalu/cards/<id>.notes.json` by default). List with
+              `dodalu_list_card_notes`. Add with `dodalu_add_card_note`. Do not
+              put note text into the card summary or spec Markdown.
 
             Guidance version: {{CurrentGuidanceVersion}}
             {{EndMarker}}

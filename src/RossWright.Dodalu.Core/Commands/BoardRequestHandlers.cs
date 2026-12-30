@@ -595,7 +595,7 @@ public sealed class ArchiveCardsHandler(DodaluBoardStore store)
     }
 }
 
-public sealed class DeleteCardsHandler(DodaluBoardStore store, DodaluWorkStore workStore)
+public sealed class DeleteCardsHandler(DodaluBoardStore store, DodaluWorkStore workStore, CardNotesStore notesStore)
     : IRequestHandler<DeleteCardsRequest, DeleteCardsResult>
 {
     public async Task<DeleteCardsResult> Handle(DeleteCardsRequest request, CancellationToken cancellationToken)
@@ -646,6 +646,7 @@ public sealed class DeleteCardsHandler(DodaluBoardStore store, DodaluWorkStore w
                     result.Result.SpecDir,
                     id,
                     doc);
+                notesStore.DeleteCardNotes(request.ProjectRoot, result.Result.SpecDir, id);
             }
 
             await workStore.UpdateAsync(

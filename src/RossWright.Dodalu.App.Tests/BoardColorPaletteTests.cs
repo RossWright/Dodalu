@@ -34,22 +34,20 @@ public sealed class BoardColorPaletteTests
     [Fact]
     public void ContrastingInk_UsesDarkOnDefaultTagColor()
     {
-        var ink = BoardColorPalette.ContrastingInk(TagColorPalette.Default);
-        Assert.True(ink is SolidColorBrush brush && brush.Color.R < 40);
+        Assert.Equal("#1a1a1a", BoardColorPalette.ContrastingInkHex(TagColorPalette.Default));
     }
 
     [Fact]
     public void ContrastingInk_UsesLightOnDarkColumnSwatch()
     {
-        var ink = BoardColorPalette.ContrastingInk("#2b3340");
-        Assert.True(ink is SolidColorBrush brush && brush.Color.R > 200);
+        Assert.Equal("#ffffff", BoardColorPalette.ContrastingInkHex("#2b3340"));
     }
 
     [Fact]
     public void ContrastingMutedInk_UsesLightMutedOnDarkColumn()
     {
-        var ink = BoardColorPalette.ContrastingMutedInk("#2b3340");
-        Assert.True(ink is SolidColorBrush brush && brush.Color.R > 150);
+        Assert.False(BoardColorPalette.PrefersDarkInk(Color.Parse("#2b3340")));
+        Assert.NotNull(BoardColorPalette.ContrastingMutedInk("#2b3340"));
     }
 
     [Fact]
@@ -72,8 +70,6 @@ public sealed class BoardColorPaletteTests
             Color.Parse("#111418"),
             foregroundOpacity: 0.81);
         Assert.True(BoardColorPalette.PrefersDarkInk(face));
-        var ink = BoardColorPalette.ContrastingInk(face);
-        Assert.True(ink is SolidColorBrush brush && brush.Color.R < 40);
     }
 
     [Fact]

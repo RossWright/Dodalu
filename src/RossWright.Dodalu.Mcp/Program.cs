@@ -9,6 +9,7 @@ using RossWright.Dodalu.Core.Commands;
 var services = new ServiceCollection()
     .AddSingleton<DodaluBoardStore>()
     .AddSingleton<DodaluWorkStore>()
+    .AddSingleton<CardNotesStore>()
     .AddSingleton<CardBackingDocumentService>()
     .AddSingleton<CardAttachmentService>()
     .AddSingleton<DodaluProjectCatalog>()
@@ -30,6 +31,8 @@ services.AddMetalChainHandlers(typeof(DeleteWorkEntryHandler));
 services.AddMetalChainHandlers(typeof(ListCardAttachmentsHandler));
 services.AddMetalChainHandlers(typeof(LinkCardAttachmentHandler));
 services.AddMetalChainHandlers(typeof(UnlinkCardAttachmentHandler));
+services.AddMetalChainHandlers(typeof(ListCardNotesHandler));
+services.AddMetalChainHandlers(typeof(AddCardNoteHandler));
 using var provider = services.BuildServiceProvider(new ServiceProviderOptions
 {
     ValidateOnBuild = true,
@@ -333,7 +336,26 @@ public sealed class McpServer
                             ("cardId", new JsonObject { ["type"] = "string" }),
                             ("path", new JsonObject { ["type"] = "string" })
                         ],
-                        requiredExtra: ["cardId", "path"]))
+                        requiredExtra: ["cardId", "path"])),
+                Tool(
+                    "dodalu_list_card_notes",
+                    "List timestamped notes on a card. Notes live in sidecar files next to specs and do not change the card summary or spec Markdown.",
+                    ProjectRootSchema(
+                        ("cardId", new JsonObject { ["type"] = "string" }),
+                        requiredExtra: ["cardId"])),
+                Tool(
+                    "dodalu_add_card_note",
+                    "Append a timestamped note to a card. Does not change the card summary or spec Markdown. Buckets cannot have notes.",
+                    ProjectRootSchema(
+                        [
+                            ("cardId", new JsonObject { ["type"] = "string" }),
+                            ("text", new JsonObject
+                            {
+                                ["type"] = "string",
+                                ["description"] = "Note text (1–4000 characters after trim)"
+                            })
+                        ],
+                        requiredExtra: ["cardId", "text"]))
             }
         };
     }
