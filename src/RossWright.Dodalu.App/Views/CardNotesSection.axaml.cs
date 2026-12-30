@@ -153,13 +153,14 @@ public sealed partial class CardNotesSection : UserControl
         var delete = new Button
         {
             Content = "×",
-            Width = 24,
-            Height = 24,
-            MinWidth = 24,
-            MinHeight = 24,
+            Width = 32,
+            MinWidth = 32,
+            Height = 32,
             Padding = new Thickness(0),
-            VerticalAlignment = VerticalAlignment.Top,
-            FontSize = 16
+            FontSize = 18,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top
         };
         ToolTip.SetTip(delete, "Delete note");
         var noteId = note.Id;

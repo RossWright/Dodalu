@@ -2724,7 +2724,7 @@ public sealed partial class MainWindow : Window
             : DodaluWorkFile.CreateEmpty();
         dashboard.SetBoard(projectRoot, state, workFile);
         dashboard.AddCardNoteAsync = (cardId, text) => AddCardNoteFromUiAsync(projectRoot, cardId, text);
-        await RefreshNotesAsync(projectRoot);
+        await RefreshNotesAsync(projectRoot, dashboard: dashboard);
         dashboard.ManageTagsRequested += async (_, launcher) => await OpenManageTagsAsync(launcher);
         dashboard.BoardTagFilterChanged += (_, _) => UpdateProjectTitleDisplay(force: true);
         dashboard.CardFilesDropped += async (_, request) =>
@@ -4839,14 +4839,20 @@ public sealed partial class MainWindow : Window
         UpdateUndoRedoButtons();
     }
 
-    private async Task RefreshNotesAsync(string projectRoot, bool rebuildExpanded = true)
+    private async Task RefreshNotesAsync(
+        string projectRoot,
+        bool rebuildExpanded = true,
+        DashboardView? dashboard = null)
     {
         if (!string.Equals(_currentProjectRoot, projectRoot, StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
 
-        if (_dashboardContentHost.Content is not DashboardView dashboard)
+        // ShowDashboardAsync loads notes before the new dashboard is hosted, so the
+        // caller can pass that instance. Other refreshes use the visible board.
+        dashboard ??= _dashboardContentHost.Content as DashboardView;
+        if (dashboard is null)
         {
             return;
         }
@@ -5515,7 +5521,7 @@ public sealed partial class MainWindow : Window
             // Keep the same DashboardView so in-memory UI state (card selection, filters) survives.
             dashboard.SetBoard(projectRoot, state, workFile ?? DodaluWorkFile.CreateEmpty());
             dashboard.AddCardNoteAsync = (cardId, text) => AddCardNoteFromUiAsync(projectRoot, cardId, text);
-            await RefreshNotesAsync(projectRoot);
+            await RefreshNotesAsync(projectRoot, dashboard: dashboard);
             dashboard.IsBoardEditing = _isBoardEditing;
             UpdateProjectTitleDisplay(force: true);
             UpdateHeaderToolVisibility();
