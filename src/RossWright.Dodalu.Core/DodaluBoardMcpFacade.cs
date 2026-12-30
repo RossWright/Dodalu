@@ -47,6 +47,8 @@ public sealed class DodaluBoardMcpFacade
             "dodalu_list_card_attachments" => await ListCardAttachmentsAsync(arguments),
             "dodalu_add_card_attachment" => await AddCardAttachmentAsync(arguments),
             "dodalu_remove_card_attachment" => await RemoveCardAttachmentAsync(arguments),
+            "dodalu_list_card_notes" => await ListCardNotesAsync(arguments),
+            "dodalu_add_card_note" => await AddCardNoteAsync(arguments),
             _ => throw new InvalidOperationException($"Unknown tool '{name}'.")
         };
     }
@@ -471,6 +473,35 @@ public sealed class DodaluBoardMcpFacade
             ["projectRoot"] = projectRoot,
             ["removed"] = result.Removed,
             ["card"] = JsonSerializer.SerializeToNode(result.Card, _json)
+        };
+    }
+
+    private async Task<JsonObject> ListCardNotesAsync(JsonObject arguments)
+    {
+        var projectRoot = RequireProjectRoot(arguments);
+        var cardId = RequiredString(arguments, "cardId");
+        var result = await _mediator.Send(new ListCardNotesRequest(projectRoot, cardId));
+        return new JsonObject
+        {
+            ["projectRoot"] = projectRoot,
+            ["cardId"] = result.CardId,
+            ["count"] = result.Count,
+            ["notes"] = JsonSerializer.SerializeToNode(result.Notes, _json)
+        };
+    }
+
+    private async Task<JsonObject> AddCardNoteAsync(JsonObject arguments)
+    {
+        var projectRoot = RequireProjectRoot(arguments);
+        var cardId = RequiredString(arguments, "cardId");
+        var text = RequiredString(arguments, "text");
+        var result = await _mediator.Send(new AddCardNoteRequest(projectRoot, cardId, text));
+        return new JsonObject
+        {
+            ["projectRoot"] = projectRoot,
+            ["created"] = result.Created,
+            ["note"] = JsonSerializer.SerializeToNode(result.Note, _json),
+            ["notes"] = JsonSerializer.SerializeToNode(result.Notes, _json)
         };
     }
 

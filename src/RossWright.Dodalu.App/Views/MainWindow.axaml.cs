@@ -57,6 +57,7 @@ public sealed partial class MainWindow : Window
     private readonly IMediator _mediator;
     private readonly DodaluBoardStore _boardStore;
     private readonly DodaluWorkStore _workStore;
+    private readonly CardNotesStore _notesStore;
     private readonly BoardUndoService _boardUndo;
     private readonly string _instanceId = Guid.NewGuid().ToString("N");
     private readonly DispatcherTimer _catalogHeartbeatTimer;
@@ -199,6 +200,7 @@ public sealed partial class MainWindow : Window
             App.Services.GetRequiredService<IMediator>(),
             App.Services.GetRequiredService<DodaluBoardStore>(),
             App.Services.GetRequiredService<DodaluWorkStore>(),
+            App.Services.GetRequiredService<CardNotesStore>(),
             App.Services.GetRequiredService<BoardUndoService>())
     {
     }
@@ -222,6 +224,7 @@ public sealed partial class MainWindow : Window
         IMediator mediator,
         DodaluBoardStore boardStore,
         DodaluWorkStore workStore,
+        CardNotesStore notesStore,
         BoardUndoService boardUndo)
     {
         _appOptions = appOptions;
@@ -243,6 +246,7 @@ public sealed partial class MainWindow : Window
         _mediator = mediator;
         _boardStore = boardStore;
         _workStore = workStore;
+        _notesStore = notesStore;
         _boardUndo = boardUndo;
 
         InitializeComponent();
@@ -2719,6 +2723,8 @@ public sealed partial class MainWindow : Window
             ? await _workStore.LoadAsync(projectRoot)
             : DodaluWorkFile.CreateEmpty();
         dashboard.SetBoard(projectRoot, state, workFile);
+        dashboard.AddCardNoteAsync = (cardId, text) => AddCardNoteFromUiAsync(projectRoot, cardId, text);
+        await RefreshNotesAsync(projectRoot);
         dashboard.ManageTagsRequested += async (_, launcher) => await OpenManageTagsAsync(launcher);
         dashboard.BoardTagFilterChanged += (_, _) => UpdateProjectTitleDisplay(force: true);
         dashboard.CardFilesDropped += async (_, request) =>
@@ -3972,6 +3978,8 @@ public sealed partial class MainWindow : Window
             cardEffort = await _mediator.Send(new GetCardEffortRequest(projectRoot, working.Id));
         }
 
+        var cardNotes = await _mediator.Send(new ListCardNotesRequest(projectRoot, working.Id));
+
         bool deleted;
         try
         {
@@ -4135,7 +4143,9 @@ public sealed partial class MainWindow : Window
                     await CaptureBoardStateAfterLocalWriteAsync(projectRoot);
                 },
                 confirmAttachmentCopyAsync: async (entries, launcher) =>
-                    await ConfirmAttachmentCopyAsync(projectRoot, entries, launcher));
+                    await ConfirmAttachmentCopyAsync(projectRoot, entries, launcher),
+                notes: cardNotes.Notes,
+                addNoteAsync: text => AddCardNoteFromUiAsync(projectRoot, working.Id, text));
         }
         finally
         {
@@ -4816,6 +4826,7 @@ public sealed partial class MainWindow : Window
             if (BoardStatesEqual(before, state))
             {
                 await RecordForeignWorkAndShellAsync(projectRoot);
+                await RefreshNotesAsync(projectRoot);
                 return;
             }
 
@@ -4825,6 +4836,34 @@ public sealed partial class MainWindow : Window
 
         await RefreshDashboardStateAsync(projectRoot, state);
         UpdateUndoRedoButtons();
+    }
+
+    private async Task RefreshNotesAsync(string projectRoot, bool rebuildExpanded = true)
+    {
+        if (!string.Equals(_currentProjectRoot, projectRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (_dashboardContentHost.Content is not DashboardView dashboard)
+        {
+            return;
+        }
+
+        var state = dashboard.BoardState ?? await _projects.LoadStateAsync(projectRoot);
+        var notes = await _notesStore.LoadAllAsync(projectRoot, state.SpecDocumentsDirectory);
+        dashboard.SetCardNotes(notes, rebuildExpanded);
+    }
+
+    private async Task<IReadOnlyList<CardNote>> AddCardNoteFromUiAsync(
+        string projectRoot,
+        string cardId,
+        string text)
+    {
+        _projectStateWatcher.SuppressReloadsFor(LocalStateWriteSuppress);
+        var result = await _mediator.Send(new AddCardNoteRequest(projectRoot, cardId, text));
+        await RefreshNotesAsync(projectRoot, rebuildExpanded: false);
+        return result.Notes;
     }
 
     private async Task RecordForeignWorkAndShellAsync(string projectRoot)
@@ -5463,6 +5502,8 @@ public sealed partial class MainWindow : Window
         {
             // Keep the same DashboardView so in-memory UI state (card selection, filters) survives.
             dashboard.SetBoard(projectRoot, state, workFile ?? DodaluWorkFile.CreateEmpty());
+            dashboard.AddCardNoteAsync = (cardId, text) => AddCardNoteFromUiAsync(projectRoot, cardId, text);
+            await RefreshNotesAsync(projectRoot);
             dashboard.IsBoardEditing = _isBoardEditing;
             UpdateProjectTitleDisplay(force: true);
             UpdateHeaderToolVisibility();

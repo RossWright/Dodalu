@@ -49,9 +49,12 @@ but does not dispatch through a single active project.
 | `dodalu_list_card_attachments` | `projectRoot`, `cardId` | Attachment links with `existsOnDisk`; buckets cannot have attachments |
 | `dodalu_add_card_attachment` | `projectRoot`, `cardId`, `path` | Link-only: path must exist under the project; does not copy or delete files |
 | `dodalu_remove_card_attachment` | `projectRoot`, `cardId`, `path` | Unlink manifest entry only; does not delete files on disk |
+| `dodalu_list_card_notes` | `projectRoot`, `cardId` | Timestamped notes from the card sidecar (`docs/dodalu/cards/<id>.notes.json` by default). Does not read or change summary/spec |
+| `dodalu_add_card_note` | `projectRoot`, `cardId`, `text` | Append a note. Does not change the card summary or spec Markdown. Buckets cannot have notes |
 
 Board-mutation tools write **content** (`dodalu.json`) and, for effort tools,
-**work** (`dodalu.work.json`). Colors, wallpaper, theme, cosmetic flags, and
+**work** (`dodalu.work.json`). Card note tools write sidecar files next to specs
+(`<card-id>.notes.json`) and leave `dodalu.json` unchanged. Colors, wallpaper, theme, cosmetic flags, and
 shell/session state (`dodalu.ui.json` look seed, AppData look/shell) are out of
 scope for MCP. Effort **writes** also require the board flag
 `allowMcpEffortWrites` (default off). Agents must not invent estimates or work

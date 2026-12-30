@@ -8,7 +8,7 @@ Summaries use a compact Markdown subset: italic, bold, underline, strikethrough,
 
 Hover or focus a stage (or an open bucket) and select the dashed **+** new-card box at the end of its list (the whole box is clickable), or use the stage menu, to add a card. The new card is selected so its expanded face is showing when the editor closes.
 
-**Click a card to select it.** When that card is the only selection, it expands to a read-only view: the full Markdown summary (no character limit) and clickable attachment thumbnails and links under the summary. A pinned **cover image** stays a cover at the board setting’s position — it is not also listed as a thumbnail. A pencil **Edit card** control appears to the left of **Open Spec** on that expanded face — use it (or **Edit...** on the card menu) to open the editor for title, summary, tags, spec, and attachments. **Open Spec** opens the Markdown pane. Multi-select keeps cards compact.
+**Click a card to select it.** When that card is the only selection, it expands to a read-only view: the full Markdown summary (no character limit), clickable attachment thumbnails and links under the summary, and the card’s notes. A pinned **cover image** stays a cover at the board setting’s position — it is not also listed as a thumbnail. A pencil **Edit card** control appears to the left of **Open Spec** on that expanded face — use it (or **Edit...** on the card menu) to open the editor for title, summary, tags, spec, and attachments. **Open Spec** opens the Markdown pane. Multi-select keeps cards compact.
 
 When card numbers are on, click **#00048** (or use **Copy Card Number**) to copy that reference. In the summary field, **Tab** moves to the next control; **Ctrl+I** inserts a tab character.
 
@@ -46,6 +46,10 @@ A bucket’s menu uses **Edit Bucket** and **Open Bucket** / **Close Bucket** in
 Screenshots, files, and folders can be attached to a card from the editor (**browse**, **drop**, or **Ctrl+V**), including paste into the title or summary fields (those attach to the card instead of accepting file content). Drag files onto a card on the board to attach when you are not starting a move.
 
 See [Attachments](attachments.md) for thumbnails, reorder, cover image, copy vs link policy, and using attachments in the spec editor.
+
+## Notes
+
+A card can keep timestamped notes for comments and updates. Notes stay separate from the summary and the spec. Select the card to see notes on the expanded face, or open the card editor. Type a note and choose **Add** (or **Ctrl+Enter**). Notes are saved next to the card’s spec as `<card-id>.notes.json`.
 
 ## Select cards
 

@@ -14,7 +14,7 @@ This setup is optional. Every kanban feature works without an AI client.
 
 The Agents button on an open board opens a side panel (under the board header) for that project’s guidance. The guidance tells agents where the board belongs and reminds them to change board content through MCP or the Dodalu app—not by hand-editing `dodalu.json`. Close the panel with **Done**.
 
-MCP board operations require `projectRoot`, the absolute folder containing `dodalu.json`. Agents can get the board; list, create, update, and move cards; work with buckets and tags; ensure a spec exists; and manage **attachment links** (existing project paths only — they do not copy external files or delete files on disk). Effort and work-log writes stay off unless board Settings → Effort Tracking → **Agents may change effort & work** is on.
+MCP board operations require `projectRoot`, the absolute folder containing `dodalu.json`. Agents can get the board; list, create, update, and move cards; work with buckets and tags; ensure a spec exists; manage **attachment links** (existing project paths only — they do not copy external files or delete files on disk); and list or add **card notes** without changing the summary or spec. Effort and work-log writes stay off unless board Settings → Effort Tracking → **Agents may change effort & work** is on.
 
 Buckets are one level only (`stage → bucket → card`). Create an empty bucket with `kind` `bucket`, create a card inside one with `parent: { type: "bucket", id }`, list children with `parent` on `dodalu_list_cards`, group cards with `dodalu_put_cards_in_bucket`, and remove a bucket with `dodalu_delete_bucket`.
 

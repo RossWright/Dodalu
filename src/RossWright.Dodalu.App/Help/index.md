@@ -6,7 +6,7 @@ New to kanban? Start with [Ways to use Dodalu](workflows.md).
 
 - [Boards page](boards.md) — create, open, and arrange boards
 - [Using a board](board.md) — board controls, editing, undo, and archived cards
-- [Cards](cards.md) — capture, edit, select, move, archive, and delete work
+- [Cards](cards.md) — capture, edit, select, move, archive, delete, and add notes
 - [Attachments](attachments.md) — files, folders, cover images, and spec paste/drop
 - [Buckets](buckets.md) — group related cards without extra stages
 - [Stages](stages.md) — shape the stages in your workflow

@@ -49,7 +49,7 @@ public sealed class EffortWorkHandlerTests
             var work = await workStore.LoadAsync(projectRoot);
             Assert.True(work.Cards.ContainsKey(created.Card.Id));
 
-            await new DeleteCardsHandler(boardStore, workStore).Handle(
+            await new DeleteCardsHandler(boardStore, workStore, new CardNotesStore()).Handle(
                 new DeleteCardsRequest(projectRoot, [created.Card.Id]),
                 CancellationToken.None);
             work = await workStore.LoadAsync(projectRoot);

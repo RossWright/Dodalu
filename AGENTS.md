@@ -135,6 +135,10 @@ Use the Dodalu MCP server for board operations in this project.
   `dodalu_add_card_attachment` (no copy/delete). Remove links with
   `dodalu_remove_card_attachment` (manifest only; does not delete files).
   Reject phantom paths on add; missing files show as broken in the UI.
+- Card notes are timestamped comments stored beside specs
+  (`docs/dodalu/cards/<id>.notes.json` by default). List with
+  `dodalu_list_card_notes`. Add with `dodalu_add_card_note`. Do not
+  put note text into the card summary or spec Markdown.
 
-Guidance version: 12
+Guidance version: 13
 <!-- dodalu:mcp-end -->

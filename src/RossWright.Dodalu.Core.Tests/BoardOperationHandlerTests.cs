@@ -682,7 +682,7 @@ public sealed class BoardOperationHandlerTests
                 }),
                 CancellationToken.None);
 
-            var deleted = await new DeleteCardsHandler(store, new DodaluWorkStore()).Handle(
+            var deleted = await new DeleteCardsHandler(store, new DodaluWorkStore(), new CardNotesStore()).Handle(
                 new DeleteCardsRequest(projectRoot, ["00002"]),
                 CancellationToken.None);
 

@@ -82,6 +82,7 @@ public sealed class ProjectStateWatcherController : IDisposable
         }
 
         AddWatcher(projectRoot);
+        AddNotesWatcher(projectRoot);
         if (alsoWatchDirectories is null)
         {
             return;
@@ -126,6 +127,24 @@ public sealed class ProjectStateWatcherController : IDisposable
         };
         watcher.Changed += changed;
         watcher.Created += changed;
+        watcher.Renamed += renamed;
+        watcher.EnableRaisingEvents = true;
+        _watchers.Add(watcher);
+    }
+
+    private void AddNotesWatcher(string projectRoot)
+    {
+        var watcher = new FileSystemWatcher(projectRoot)
+        {
+            Filter = $"*{CardNotesRules.FileSuffix}",
+            IncludeSubdirectories = true,
+            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName
+        };
+        FileSystemEventHandler changed = (_, _) => QueueReload();
+        RenamedEventHandler renamed = (_, _) => QueueReload();
+        watcher.Changed += changed;
+        watcher.Created += changed;
+        watcher.Deleted += changed;
         watcher.Renamed += renamed;
         watcher.EnableRaisingEvents = true;
         _watchers.Add(watcher);

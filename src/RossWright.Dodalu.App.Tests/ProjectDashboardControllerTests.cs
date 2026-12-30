@@ -386,6 +386,7 @@ public sealed class ProjectDashboardControllerTests
         var services = new ServiceCollection()
             .AddSingleton<DodaluBoardStore>()
             .AddSingleton<DodaluWorkStore>()
+            .AddSingleton<CardNotesStore>()
             .AddMetalChain();
         services.AddMetalChainHandlers(typeof(MoveCardStageHandler));
         services.AddMetalChainHandlers(typeof(CreateCardHandler));
